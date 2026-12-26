@@ -72,7 +72,7 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 - Domain: blockhousegame.com, registered at Dynadot. DNS uses Dynadot DNS with an A record @ to 75.2.60.5 and a CNAME www to blockhousegame.netlify.app. Netlify shows blockhousegame.com as the primary domain, and www redirects to it. HTTPS turns on once the DNS has spread.
 - The first deploy was a manual upload of index.html. Automatic deploys are left off on purpose, see Netlify credits below.
 
-- Pushing does not deploy. Publish once per finished round with the Netlify connector: deploy-site for site bc660a70-a603-4257-8423-9a763853147a, run from a clean folder holding only index.html, share.png and netlify.toml, with NODE_USE_ENV_PROXY=1 in cloud sessions.
+- Pushing does not deploy. Publish once per finished round with the Netlify connector: deploy-site for site bc660a70-a603-4257-8423-9a763853147a, run from a clean folder holding only index.html, share.png, icon.png, robots.txt, sitemap.xml and netlify.toml, with NODE_USE_ENV_PROXY=1 in cloud sessions.
 - `netlify.toml` sets the publish folder and keeps CLAUDE.md, docs and tests off the public website.
 
 ## Still to do
@@ -88,3 +88,6 @@ The Netlify team is on the Free plan: 300 credits a month with a hard limit, and
 
 ## Share pictures
 `docs/share/` holds the animated logo (wide and square; png, gif, mp4), built from the game's own logo and sprites by `docs/share/make_share.py`. Run it again if the logo changes. `share.png` in the repo root is only the link preview picture (og:image); the game itself never loads it and stays one self contained file.
+
+## Google
+Neil wants the game found on Google, tied to Imperial Pro Inspection LLC (use that exact name). The head of index.html holds the title, description, canonical address, link preview tags and structured data; the business there points to the same `#business` id ruleyourhome.com uses. Never put `noindex` back, and never add ratings or reviews to the game's structured data. `robots.txt`, `sitemap.xml` and `icon.png` (made by `docs/share/make_share.py`) go live with the game. Search Console is Neil's, verified with a DNS TXT record at Dynadot.

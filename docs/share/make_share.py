@@ -44,4 +44,13 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as T:
         gw=W*(3 if name=='wide' else 4)
         run(*src,'-filter_complex',f'scale={gw}:-1:flags=neighbor,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',out+'.gif')
         run(*src,'-c:v','libx264','-pix_fmt','yuv420p','-crf','16','-movflags','+faststart',out+'.mp4')
+ICON=r'''()=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');
+ x.fillStyle='#14213d';x.fillRect(0,0,48,48);x.fillStyle='#24160d';x.fillRect(6,14,36,30);
+ x.fillStyle='#8f8f8f';x.fillRect(33,2,6,8);x.fillStyle='#6b4a2e';for(let j=0;j<8;j++)x.fillRect(9-j,6+j,30+j*2,1);x.fillStyle='#3a2716';x.fillRect(2,13,44,1);x.fillRect(5,9,38,1);
+ x.fillStyle='#969caa';x.fillRect(4,44,40,2);
+ LOGO.big.B.split(',').forEach((row,j)=>[...row].forEach((v,i)=>{if(v!=='1')return;const k=(i+j)%2,q=(j===6?LOGO.stone:LOGO.logs[0])[k],a=14+i*4,b=15+j*4;x.fillStyle=q[2];x.fillRect(a,b,4,4);x.fillStyle=q[0];x.fillRect(a,b,3,3);x.fillStyle=q[1];x.fillRect(a,b,3,1)}));
+ const o=document.createElement('canvas');o.width=o.height=192;const y=o.getContext('2d');y.imageSmoothingEnabled=false;y.drawImage(c,0,0,192,192);return o.toDataURL('image/png').split(',')[1]}'''
+with sync_playwright() as p:
+    q=p.chromium.launch().new_page(); q.goto('file://'+ROOT+'/index.html')
+    open(f'{ROOT}/icon.png','wb').write(base64.b64decode(q.evaluate(ICON)))
 shutil.copy(f'{HERE}/blockhouse-wide.png',f'{ROOT}/share.png')
