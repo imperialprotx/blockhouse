@@ -52,11 +52,13 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 
 ## Deploy
 
-Free hosting on Netlify (or Cloudflare Pages) from this GitHub repo, imperialprotx/blockhouse. No build command, publish directory is the repo root. The domain isn't chosen yet: blockhousegame.com or old300trail.com.
+- Live on Netlify: project "blockhousegame" (Pierless team), at https://blockhousegame.netlify.app. The "Powered by Netlify" badge is turned off so it can't cover the game's buttons.
+- Domain: blockhousegame.com, registered at Dynadot. DNS uses Dynadot DNS with an A record @ to 75.2.60.5 and a CNAME www to blockhousegame.netlify.app. Netlify shows blockhousegame.com as the primary domain, and www redirects to it. HTTPS turns on once the DNS has spread.
+- The first deploy was a manual upload of index.html. To get automatic deploys from this repo, the Netlify GitHub app needs access to imperialprotx/blockhouse (GitHub asks Neil for an email code). Then link the repo in Netlify (Project configuration > Build and deploy > Link repository) with no build command and the repo root as the publish directory.
 
 ## Still to do
 
 - Neil's phone playtest feedback.
 - Short intro journey up the Brazos (optional, skippable).
-- Netlify deploy and custom domain.
+- Link this repo to the Netlify project for automatic deploys.
 - Later: Chapter 2 (a bigger new home on the same land as the family grows), then more chapters jumping forward in time. A possible "Alamo: What If?" bonus chapter, clearly labeled as a what if.
