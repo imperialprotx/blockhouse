@@ -10,6 +10,7 @@ BOT=r"""([sx,sy,skill,seed])=>{
   if(g.menu){const b=[...document.querySelectorAll('#bList .bitem')].find(b=>!b.disabled);if(b)b.click();else document.querySelector('#bClose').click();return}
   if(g.fish){const f=g.fish;if(f.ph==='cast')__api.fishPress();else if(f.ph==='dive'){if(Math.random()<skill)f.pull=f.fight?null:1}
     if(f.ph==='cast'&&g.food>=5){g.fish=null;g.act=null}return}
+  if(g.hunt){g.hunt=null;g.act=null;return}
   if(__api.inGold&&__api.inGold()!==null){const on=__api.inGold();if(on?Math.random()<skill:Math.random()<(1-skill)*.03)__api.swing();return}
   if(g.act||g.tx!=null)return;
   if(g.state==='wave'){const c=g.crit.find(c=>!c.flee);if(c)__api.tap(c.x,c.y);else if(g.hp<g.max-20&&g.logs>=2)__api.tap(g.site.x,g.site.y);return}

@@ -21,7 +21,7 @@ async def main():
     # hunt
     await pg.evaluate("__g().hour=0;__api.hunt();__api.step(40)");await sh('v3_hunt')
     # force hit
-    await pg.evaluate("const h=__g().hunt;h.cx=h.ax;h.cy=440;__api.huntPress();__api.step(20)");await sh('v3_hit')
+    await pg.evaluate("const h=__g().hunt;h.cx=h.ax;h.cy=nearY(h);__api.huntPress();__api.step(20)");await sh('v3_hit')
     await pg.evaluate("__api.step(120)")
     print('hunt',await pg.evaluate("JSON.stringify({food:__g().food,hides:__g().hides,hunt:!!__g().hunt})"))
     # sickness and trade
