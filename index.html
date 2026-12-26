@@ -172,16 +172,16 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
 /* ===== CONFIG ===== */
 const CFG={title:'The Blockhouse',subtitle:'Fort Bend, Texas, 1822',hourSec:2,dayHours:12,days:4,startFood:6,eat:2,maxHearts:3,fedNights:2,basket:4,retryHearts:2,retryFood:4,smallFish:1,walk:72,treeLogs:7,chopHrs:1,stoneHrs:1.4,clayHrs:1.2,huntClock:.5,gardenHrs:30,harvest:6,fishClock:.5,cannonCd:10,url:'https://www.ruleyourhome.com'};
 const LEVELS=[
- {name:'Spring',fishSink:1.2,wave:'flood',waveName:'The Brazos is flooding!',flood:.5,dur:18,crit:'gator',crits:3,raid:'raccoon',rain:.45,tint:null,
+ {name:'Spring',fishSink:1.15,nibble:.15,wave:'flood',waveName:'The Brazos is flooding!',flood:.5,dur:18,crit:'gator',crits:3,raid:'raccoon',rain:.45,tint:null,
   intro:'Spring rains swell the Brazos. Lay a stone foundation and raise your walls before the flood.',
   lesson:'A stone foundation keeps the logs high and dry.',tip:'Build the stone foundation first, and claim higher ground on the bluff.'},
- {name:'Summer',fishSink:1.1,wave:'fire',waveName:'Heat wave and wildfire!',fire:35,dur:18,crit:'raccoon',crits:3,raid:'raccoon',rain:.15,tint:'rgba(255,190,90,.10)',
+ {name:'Summer',fishSink:1.07,nibble:.3,wave:'fire',waveName:'Heat wave and wildfire!',fire:35,dur:18,crit:'raccoon',crits:3,raid:'raccoon',rain:.15,tint:'rgba(255,190,90,.10)',
   intro:'Summer is hot and dry. Wildfire can jump from tree to tree, so keep the oaks back from your house.',
   lesson:'Keep trees and brush back from the house.',tip:'Chop down the oaks closest to your house, and keep logs on hand for patching.'},
- {name:'Fall',fishSink:1,wave:'storm',waveName:'A Gulf hurricane!',storm:45,limb:14,dur:20,crit:'snake',crits:3,raid:'snake',rain:.5,tint:'rgba(200,120,50,.10)',
+ {name:'Fall',fishSink:1,nibble:.4,wave:'storm',waveName:'A Gulf hurricane!',storm:45,limb:14,dur:20,crit:'snake',crits:3,raid:'snake',rain:.5,tint:'rgba(200,120,50,.10)',
   intro:'Hurricane season is coming. Get a roof on, and watch those big oak limbs.',
   lesson:'A good roof keeps the storm outside.',tip:'Finish the roof before fall, and clear oaks that hang over the house.'},
- {name:'Winter',fishSink:.92,wave:'freeze',waveName:'A blue norther!',freeze:40,dur:18,crit:'wolf',crits:4,raid:'wolf',rain:.2,tint:'rgba(170,200,255,.14)',
+ {name:'Winter',fishSink:.94,nibble:.5,wave:'freeze',waveName:'A blue norther!',freeze:40,dur:18,crit:'wolf',crits:4,raid:'wolf',rain:.2,tint:'rgba(170,200,255,.14)',
   intro:'A blue norther is on the way. Build the stone chimney so the family stays warm.',
   lesson:'A chimney turns a cabin into a warm home.',tip:'Build the chimney before winter. It needs stone and red clay.'}
 ];
@@ -194,12 +194,12 @@ const PARTS=[
  {id:'cannon',act:'Roll in the cannon!',name:'The cannon',desc:'The little cannon on wheels.',logs:2,stone:2,clay:0,hrs:2,hp:5,fact:'The real Fort had a little cannon. A loud boom was a signal everyone could hear.'}
 ];
 const REPAIR={id:'repair',act:'Patch the house!',name:'Patch the house',desc:'Fix damage. Adds 25 strength.',logs:2,stone:0,clay:0,hrs:1};
-/* pulls = pulls needed to land it (a pull in the green counts as 2), sink = seconds for a dive to reach the bottom */
+/* pulls = boxes to fill (a pull in the green fills 2), sink = seconds for a typical dive to reach the bottom (each dive varies, some are sudden), trick = chance of a fake nibble before a dive */
 const FISH=[
- {id:'perch',name:'perch',food:1,w:40,bw:30,pulls:2,sink:2,size:1.5,c:{o:'#f5a03c',d:'#b8541a',w:'#ffe2a8',e:'#14213d'}},
- {id:'bass',name:'bass',food:2,w:32,bw:30,pulls:3,sink:1.55,size:2,c:{o:'#7fb85a',d:'#3f6f34',w:'#e6f2c0',e:'#14213d'}},
- {id:'cat',name:'catfish',food:3,w:22,bw:30,pulls:4,sink:1.25,size:2.5,c:{o:'#8d8f9c',d:'#565a6c',w:'#dfe2ea',e:'#14213d'}},
- {id:'gar',name:'alligator gar',food:6,w:6,bw:12,pulls:6,sink:.95,size:3.5,c:{o:'#8a9a5a',d:'#4f5f30',w:'#e8e2b8',e:'#e0342b'}}
+ {id:'perch',name:'perch',food:1,w:40,bw:30,pulls:3,sink:1.05,trick:.15,size:1.5,c:{o:'#f5a03c',d:'#b8541a',w:'#ffe2a8',e:'#14213d'}},
+ {id:'bass',name:'bass',food:2,w:32,bw:30,pulls:5,sink:.8,trick:.3,size:2,c:{o:'#7fb85a',d:'#3f6f34',w:'#e6f2c0',e:'#14213d'}},
+ {id:'cat',name:'catfish',food:3,w:22,bw:30,pulls:6,sink:.7,trick:.4,size:2.5,c:{o:'#8d8f9c',d:'#565a6c',w:'#dfe2ea',e:'#14213d'}},
+ {id:'gar',name:'alligator gar',food:6,w:6,bw:12,pulls:8,sink:.63,trick:.5,size:3.5,c:{o:'#8a9a5a',d:'#4f5f30',w:'#e8e2b8',e:'#e0342b'}}
 ];
 const CRIT={
  gator:{spr:'GATOR',spd:24,hit:'dmg',amt:10,from:'river',say:['Nice house. Shame if it got wet.','Mmm. Settler snacks.','I love a good flood.'],yelp:['See you later!','Okay! Back to the river!','I will eat somewhere else!']},
@@ -455,27 +455,29 @@ function finishBuild(p){delete g.paid[p.id];delete g.prog[p.id];g.act=null;
 
 /* ===== FISHING ===== */
 const FP={x:30,y:150,w:340,h:430};
-/* One idea: the bobber goes under, tap to pull it up before it sinks into the red.
+/* One idea: the bobber goes under, tap to pull it up before it sinks into the red. Small nibbles are tricks: tapping one costs you.
    phases: cast, wait (bobber floats), dive (tap now), rest (between dives), msg. d = depth, 0 at the surface to 1 at the bottom */
-const DEEP=[.42,.78];
-function startFish(){g.fish={ph:'cast',t:0,wait:0,kind:null,d:0,got:0,pulls:0,slips:0,lock:0,spl:9,say:'',land:null,msg:''};hint('fishhow','Watch the bobber. When it goes under, tap to pull it up before it sinks into the red.')}
+const DEEP=[.42,.78],NIB=.4;
+function startFish(){g.fish={ph:'cast',t:0,wait:0,kind:null,d:0,got:0,best:0,pulls:0,slips:0,lock:0,nib:-1,spl:9,say:'',land:null,msg:''};hint('fishhow','Watch the bobber. When it goes under, tap to pull it up before it sinks into the red. Ignore little nibbles.')}
 function endFish(){g.fish=null;if(g.act&&g.act.type==='fish')g.act=null}
 function pickFish(){const boost=fishBoost();let tot=0;const ws=FISH.map(k=>{const w=k.w+(boost?k.bw*.5:0);tot+=w;return w});let r=R(0,tot),i=0;while(r>ws[i]){r-=ws[i];i++}return FISH[Math.min(i,3)]}
+const nibbling=f=>f.nib>=0&&f.t>f.nib&&f.t<f.nib+NIB;
 function fishPress(){const f=g.fish;if(!f)return;
- if(f.ph==='cast'){Object.assign(f,{ph:'wait',t:0,wait:R(1.2,2.8)/(fishBoost()?1.6:1),kind:null,d:0,got:0,pulls:0,slips:0,lock:0,spl:0,say:'',land:null});SFX.splash()}
- else if(f.ph==='wait'||f.ph==='rest'){f.lock=.45;f.say='Not yet! Wait for it to go under.'}
- else if(f.ph==='dive'&&!(f.early&&f.d<DEEP[0])){const k=f.kind,z=f.d<DEEP[0]?2:f.d<DEEP[1]?1:0;f.got+=z;f.pulls++;f.spl=0;
-  f.say=z===2?'Great pull!':z===1?'Good! Pull sooner for more.':'Phew! Just held on.';if(z)tone('square',420+f.got*90,620+f.got*110,.1,.08);else SFX.tick();
+ if(f.ph==='cast'){Object.assign(f,{ph:'wait',t:0,wait:R(1.2,2.8)/(fishBoost()?1.6:1),kind:null,d:0,got:0,best:0,pulls:0,slips:0,lock:0,spl:0,say:'',land:null});f.nib=Math.random()<LEVELS[g.season].nibble?f.wait*R(.35,.7):-1;SFX.splash()}
+ else if(f.ph==='wait'){f.ph='msg';f.t=0;f.msg=nibbling(f)?'Only a nibble! Wait until it goes all the way under.':'Too soon! The fish swam off.';SFX.miss()}
+ else if(f.ph==='rest'){if(f.lock<=0&&f.t>.25){f.got=Math.max(0,f.got-1);SFX.miss();f.say=nibbling(f)?'Only a nibble! You lost a pull.':'Too soon! You lost a pull.'}if(f.t>.25)f.lock=.45}
+ else if(f.ph==='dive'&&!(f.early&&f.d<DEEP[0])){const k=f.kind,z=f.d<DEEP[0]?2:1;f.got+=z;f.best=Math.max(f.best,f.got);f.pulls++;f.spl=0;
+  f.say=z===2?'Great pull!':'Good! Pull sooner for more.';tone('square',420+f.got*70,620+f.got*90,.1,.08);
   if(f.got>=k.pulls){g.food+=k.food;g.stats.fish++;if(k.id==='gar')g.stats.gar++;f.ph='msg';f.t=-.5;f.land='F'+k.id;f.size=k.size;f.msg='You caught a '+k.name+'! Plus '+k.food+' food.';SFX.catch()}
-  else{if(f.pulls===1&&k.id==='gar')SFX.bite();f.ph='rest';f.t=0;f.wait=R(.55,1.2)}}}
+  else{if(f.pulls===1&&k.id==='gar')SFX.bite();f.ph='rest';f.t=0;f.wait=R(.5,1.5);f.nib=-1;if(Math.random()<k.trick){f.wait+=.6;f.nib=f.wait*R(.35,.5)}}}}
 function fishUpdate(dt){const f=g.fish;if(!f)return;f.t+=dt;f.spl+=dt;f.lock-=dt;
  if(f.ph!=='dive')f.d=Math.max(0,f.d-dt*3.2);
- if((f.ph==='wait'||f.ph==='rest')&&f.t>=f.wait){if(!f.kind)f.kind=pickFish();f.ph='dive';f.t=0;f.d=0;f.spl=0;f.early=f.lock>0;SFX.bite()}
- else if(f.ph==='dive'){f.d=f.t/(f.kind.sink*LEVELS[g.season].fishSink);
-  if(f.d>=1){f.d=1;f.slips++;f.got=Math.max(0,f.got-1);SFX.miss();
-   if(f.pulls&&f.slips<2){f.ph='rest';f.t=0;f.wait=R(.9,1.4);f.say='Too deep! Still on the line.'}
-   else if(f.pulls){g.food+=CFG.smallFish;g.stats.fish++;f.ph='msg';f.t=-.6;f.land='Fperch';f.size=1;f.msg='The '+f.kind.name+' got away, but you netted a little sunfish. Plus '+CFG.smallFish+' food.'}
-   else{f.ph='msg';f.t=-.4;f.msg='It got away. Tap as soon as the bobber goes under.'}}}
+ if((f.ph==='wait'||f.ph==='rest')&&f.t>=f.wait){if(!f.kind)f.kind=pickFish();f.ph='dive';f.t=0;f.d=0;f.spl=0;f.early=f.lock>0;f.pace=f.pulls?R(.68,1.25):1.15;SFX.bite()}
+ else if(f.ph==='dive'){f.d=f.t/(f.kind.sink*LEVELS[g.season].fishSink*f.pace);
+  if(f.d>=DEEP[1]){f.slips++;f.got=Math.max(0,f.got-1);SFX.miss();
+   if(f.pulls&&f.slips<2){f.ph='rest';f.t=0;f.wait=R(.9,1.4);f.nib=-1;f.say='Too deep! One more slip and it is gone.'}
+   else if(f.best>=f.kind.pulls/2){g.food+=CFG.smallFish;g.stats.fish++;f.ph='msg';f.t=-.6;f.land='Fperch';f.size=1;f.msg='The '+f.kind.name+' got away, but you netted a little sunfish. Plus '+CFG.smallFish+' food.'}
+   else{f.ph='msg';f.t=-.4;f.msg=f.pulls?'The '+f.kind.name+' got away!':'It got away. Tap as soon as the bobber goes under.'}}}
  else if(f.ph==='msg'&&f.t>1.1){f.ph='cast';f.t=0;f.land=null}}
 
 /* ===== ANIMALS & HUNTING ===== */
@@ -780,7 +782,7 @@ function drawFish(){const f=g.fish;if(!f)return;ctx.fillStyle='rgba(20,33,61,.96
  ctx.fillStyle='#e8f6ff';ctx.fillRect(X,S0-1,WW,3);
  /* rod, line, bobber and the fish on the hook */
  ctx.save();ctx.beginPath();ctx.rect(X,204,WW,S0+D-204);ctx.clip();
- const bx=200,by=Math.round(S0+f.d*(D-30)+(f.ph==='wait'||f.ph==='rest'?Math.sin(g.t*4)*2:0));
+ const bx=200,by=Math.round(S0+f.d*(D-30)+(f.ph==='wait'||f.ph==='rest'?Math.sin(g.t*4)*2+(nibbling(f)?7:0):0));
  ctx.fillStyle='#6b4a2e';for(let i=0;i<16;i++)ctx.fillRect(354-i*6,240-i*2-(dive||f.d>0?0:1),7,4);
  if(f.ph!=='cast'&&!f.land){ctx.fillStyle='#ffffff';const n=14;for(let i=0;i<n;i++){const u=i/n;ctx.fillRect(Math.round(262+(bx-262)*u),Math.round(211+(by-219)*u+Math.sin(u*Math.PI)*(dive?0:8)),2,dive?Math.max(2,(by-211)/n):3)}
   if(k){const im=f.pulls?IMG['F'+k.id]:IMG.FSHADE,wob=dive?Math.sin(g.t*16)*3:Math.sin(g.t*4)*2;ctx.save();ctx.translate(Math.round(bx+wob),by+20+k.size*5);ctx.scale(-k.size,k.size);ctx.drawImage(im,-12,-7);ctx.restore()}
@@ -789,8 +791,8 @@ function drawFish(){const f=g.fish;if(!f)return;ctx.fillStyle='rgba(20,33,61,.96
  if(f.spl<.45){const q=f.spl/.45;ctx.fillStyle='#ffffff';for(let i=-3;i<4;i++)ctx.fillRect(Math.round(bx+i*(6+q*10)),Math.round(S0-Math.sin(q*Math.PI)*(26-Math.abs(i)*6)),4,4)}
  ctx.restore();
  /* pulls landed so far */
- if(k&&f.pulls&&(f.ph==='rest'||dive))for(let i=0;i<k.pulls;i++){const w=16,x=200-k.pulls*(w+3)/2+i*(w+3);ctx.fillStyle='#0b1530';ctx.fillRect(x-1,211,w+2,12);ctx.fillStyle=i<f.got?'#7cf06b':'#4a5a80';ctx.fillRect(x+1,213,w-2,8)}
- const big=f.ph==='cast'?'Tap to cast your line':f.ph==='wait'?(f.lock>0?f.say:'Watch the bobber...'):dive?'It went under! Tap to pull it up!':f.ph==='rest'?(f.say||'Get ready...'):f.msg;
+ if(k&&f.pulls&&(f.ph==='rest'||dive))for(let i=0;i<k.pulls;i++){const w=16,x=X+7+i*(w+3);ctx.fillStyle='#0b1530';ctx.fillRect(x-1,211,w+2,12);ctx.fillStyle=i<f.got?'#7cf06b':'#4a5a80';ctx.fillRect(x+1,213,w-2,8)}
+ const big=f.ph==='cast'?'Tap to cast your line':f.ph==='wait'?'Watch the bobber...':dive?'It went under! Tap to pull it up!':f.ph==='rest'?(f.say||'Get ready...'):f.msg;
  ctx.fillStyle='#fff';ctx.textAlign='center';wrapText(big,316,'16px px8').forEach((l,i)=>ctx.fillText(l,200,176+i*17));
  if(f.ph==='cast')panelBtn('CAST',blink(),'#d9601a');else if(dive)panelBtn('PULL!',blink(),blink()?'#2fae4a':'#1f8036');else if(f.ph!=='msg')panelBtn(f.ph==='rest'?'GET READY':'WAIT',false,'#33456e');
  ctx.fillStyle='#b9c4dd';ctx.font='12px px8';ctx.fillText((fishBoost()?'Fish are biting well. ':'')+'Tap outside this box to stop.',200,566);}
