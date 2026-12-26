@@ -27,6 +27,10 @@ Neil is not a programmer. Keep explanations short and practical, and end each re
 
 Tune with the numbers in `CFG`, `LEVELS`, `PARTS`, `FISH`, `ANIM` and `CRIT` at the top of the script. Levels differ by config numbers, never by new code paths.
 
+## Art style (Neil's direction)
+
+Keep the retro throwback look: 8-bit style pixel art like 1980s computer games (the Apple II era that classics like The Oregon Trail came from). Neil considers this look essential. Everything is drawn from text-grid sprites with smoothing off. To push it further toward "professional retro," consider a limited 16-color palette, chunkier and consistent pixel sizes, a bitmap pixel font drawn in code (no external font requests), retro chiptune music and sound effects, and an optional scanline effect. The genre and era look are fine. Never copy The Oregon Trail's specific art, screens, wagon or party UI, fonts, characters or famous lines.
+
 ## Guardrails (must follow)
 
 - No Native people, Mexican soldiers or any real group as enemies. Threats are nature and animals only. The cannon is used only against nature and critters, never people.
