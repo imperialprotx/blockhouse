@@ -24,6 +24,7 @@ Neil is not a programmer. Keep explanations short and practical, and end each re
 - Fever event (summer, sometimes winter): trade 2 hides or 4 food at the Tonkawa camp for willow bark tea within 2 days, or lose a heart. A hide also trades for 3 dried meat any time.
 - Each season ends with a nature wave tied to a visible piece of the house: spring flood (foundation and high ground), summer wildfire (oaks near the house make it worse), fall hurricane (roof, nearby oak limbs), winter blue norther (chimney). Critters taunt in speech bubbles and are shooed by tapping them or firing the cannon. The door halves critter damage. Tap the house during a wave to patch it with logs.
 - Win screen: "You Rule Your Home!", the Austin quote, score, Share, Play again, a "Book your inspection" link to https://www.ruleyourhome.com, and a tease that the family is growing and a bigger new home comes in Chapter 2.
+- Logo: the real Imperial Pro seal (same as the website footer, from the imperial-pro-assets repo), shrunk and embedded as a data URI in the `.seal` CSS rule. The seal and "ruleyourhome.com" on the title and win screens link to https://www.ruleyourhome.com/. The seal is transparent, so keep it on navy.
 - About the History page: fun, positive local history. The Blockhouse on the Brazos (the Lively, the Fort, Fort Bend, Richmond), Stephen F. Austin, famous Richmond neighbors (Jane Long, Mirabeau B. Lamar, Deaf Smith, Morton Cemetery), the first people of the river (Karankawa and Tonkawa, described positively), and a Learn more section pointing to the Fort Bend Museum (410 South 5th Street, Richmond, fortbendmuseum.org). Neil's decision: keep this page positive and about the blockhouse. Leave out slavery and the conflict details; the museum covers the full story. This overrides the History page guidance in docs/game-brief.md.
 - Progress saves to localStorage at the start of each season, with an in-memory fallback.
 
@@ -63,6 +64,7 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 - Domain: blockhousegame.com, registered at Dynadot. DNS uses Dynadot DNS with an A record @ to 75.2.60.5 and a CNAME www to blockhousegame.netlify.app. Netlify shows blockhousegame.com as the primary domain, and www redirects to it. HTTPS turns on once the DNS has spread.
 - The first deploy was a manual upload of index.html. To get automatic deploys from this repo, the Netlify GitHub app needs access to imperialprotx/blockhouse (GitHub asks Neil for an email code). Then link the repo in Netlify (Project configuration > Build and deploy > Link repository) with no build command and the repo root as the publish directory.
 
+- Pushing does not deploy yet (the repo link is not working). Until it is, publish after each push with the Netlify connector: deploy-site for site bc660a70-a603-4257-8423-9a763853147a, run from a clean folder holding only index.html and netlify.toml, with NODE_USE_ENV_PROXY=1 in cloud sessions.
 - `netlify.toml` sets the publish folder and keeps CLAUDE.md, docs and tests off the public website.
 
 ## Still to do
