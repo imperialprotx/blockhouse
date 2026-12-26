@@ -187,18 +187,18 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
 <script>
 'use strict';
 /* ===== CONFIG ===== */
-const CFG={title:'The Blockhouse',subtitle:'Fort Bend, Texas, 1822',hourSec:2,dayHours:12,days:4,startFood:6,eat:2,maxHearts:3,bonusOdds:.65,bonusFood:2,fedNights:2,basket:4,retryHearts:2,retryFood:4,smallFish:1,walk:72,treeLogs:7,chopHrs:1,stoneHrs:1.4,clayHrs:1.2,huntClock:.5,gardenHrs:30,harvest:6,fishClock:.5,cannonCd:10,url:'https://www.ruleyourhome.com'};
+const CFG={title:'The Blockhouse',subtitle:'Fort Bend, Texas, 1822',hourSec:1.4,autoWork:1,goodSwing:.24,perfectSwing:.4,comboBonus:5,dayHours:12,days:4,startFood:6,eat:2,maxHearts:3,bonusOdds:.65,bonusFood:2,fedNights:2,basket:4,retryHearts:2,retryFood:4,smallFish:1,walk:95,treeLogs:7,chopHrs:1,stoneHrs:1.4,clayHrs:1.2,huntClock:.45,gardenHrs:30,harvest:6,fishClock:.5,cannonCd:10,url:'https://www.ruleyourhome.com'};
 const LEVELS=[
- {name:'Spring',sway:1,fishSink:1.15,wave:'flood',waveName:'The Brazos is flooding!',flood:.5,dur:18,crit:'gator',crits:3,raid:'raccoon',rain:.45,tint:null,
+ {name:'Spring',sway:1,fishSink:1.15,wave:'flood',waveName:'The Brazos is flooding!',flood:.5,dur:15,crit:'gator',crits:3,raid:'raccoon',rain:.45,tint:null,
   intro:'Spring rains swell the Brazos. Lay a stone foundation and raise your walls before the flood.',
   lesson:'A stone foundation keeps the logs high and dry.',tip:'Build the stone foundation first, and claim higher ground on the bluff.'},
- {name:'Summer',sway:1.1,fishSink:1.07,wave:'fire',waveName:'Heat wave and wildfire!',fire:35,dur:18,crit:'raccoon',crits:3,raid:'raccoon',rain:.15,tint:'rgba(255,190,90,.10)',
+ {name:'Summer',sway:1.1,fishSink:1.07,wave:'fire',waveName:'Heat wave and wildfire!',fire:35,dur:15,crit:'raccoon',crits:3,raid:'raccoon',rain:.15,tint:'rgba(255,190,90,.10)',
   intro:'Summer is hot and dry. Wildfire can jump from tree to tree, so keep the oaks back from your house.',
   lesson:'Keep trees and brush back from the house.',tip:'Chop down the oaks closest to your house, and keep logs on hand for patching.'},
- {name:'Fall',sway:1.2,fishSink:1,wave:'storm',waveName:'A Gulf hurricane!',storm:45,limb:14,dur:20,crit:'snake',crits:3,raid:'snake',rain:.5,tint:'rgba(200,120,50,.10)',
+ {name:'Fall',sway:1.2,fishSink:1,wave:'storm',waveName:'A Gulf hurricane!',storm:45,limb:14,dur:16,crit:'snake',crits:3,raid:'snake',rain:.5,tint:'rgba(200,120,50,.10)',
   intro:'Hurricane season is coming. Get a roof on, and watch those big oak limbs.',
   lesson:'A good roof keeps the storm outside.',tip:'Finish the roof before fall, and clear oaks that hang over the house.'},
- {name:'Winter',sway:1.4,fishSink:.96,wave:'freeze',waveName:'A blue norther!',freeze:40,dur:18,crit:'wolf',crits:4,raid:'wolf',rain:.2,tint:'rgba(170,200,255,.14)',
+ {name:'Winter',sway:1.4,fishSink:.96,wave:'freeze',waveName:'A blue norther!',freeze:40,dur:15,crit:'wolf',crits:4,raid:'wolf',rain:.2,tint:'rgba(170,200,255,.14)',
   intro:'A blue norther is on the way. Build the stone chimney so the family stays warm.',
   lesson:'A chimney turns a cabin into a warm home.',tip:'Build the chimney before winter. It needs stone and red clay.'}
 ];
@@ -370,10 +370,10 @@ drawMute();$('mute').onclick=e=>{e.stopPropagation();muted=!muted;if(!muted){ac(
 /* ===== STATE ===== */
 let g;
 function newGame(){
- g={state:'title',season:0,day:1,hour:0,food:CFG.startFood,logs:0,stone:0,clay:0,hides:0,animals:[],animT:0,hunt:null,garden:null,sick:null,sickDone:false,hearts:CFG.maxHearts,fed:0,basket:-1,hp:10,max:10,built:{},paid:{},prog:{},site:null,pick:null,
+ g={state:'title',season:0,day:1,hour:0,food:CFG.startFood,logs:0,stone:0,clay:0,hides:0,animals:[],animT:0,pops:[],combo:0,quake:0,hunt:null,garden:null,sick:null,sickDone:false,hearts:CFG.maxHearts,fed:0,basket:-1,hp:10,max:10,built:{},paid:{},prog:{},site:null,pick:null,
   px:70,py:458,tx:null,ty:null,face:1,walkT:0,act:null,fish:null,crit:[],parts:[],ban:[],hq:[],hint:null,hinted:{},t:0,pt:0,
   night:0,menu:false,rainH:-1,raid:null,wave:null,cannonCd:0,trees:TREES.map(([x,y])=>({x,y,logs:CFG.treeLogs})),
-  stats:{fish:0,gar:0,days:0,patch:0},demoT:0,vic:0,scorch:0};
+  stats:{finds:0,treasure:0,swings:0,best:0,fish:0,gar:0,days:0,patch:0},demoT:0,vic:0,scorch:0};
  return g;
 }
 function snap(){return JSON.stringify({season:g.season,food:g.food,logs:g.logs,stone:g.stone,clay:g.clay,hides:g.hides,garden:g.garden,sick:g.sick,sickDone:g.sickDone,hearts:g.hearts,fed:g.fed,basket:g.basket,hp:g.hp,max:g.max,built:g.built,paid:g.paid,prog:g.prog,site:g.site,trees:g.trees.map(t=>t.logs),stats:g.stats,px:g.px,py:g.py,hinted:g.hinted})}
@@ -437,11 +437,11 @@ function showClear(){const L=LEVELS[g.season];g.state='clear';$('cTitle').textCo
  $('cStats').innerHTML='Home strength <b>'+Math.ceil(g.hp)+' of '+g.max+'</b><br>Food stored <b>'+g.food+'</b><br>Days survived <b>'+g.stats.days+'</b>';
  $('bNext').textContent='On to '+LEVELS[g.season+1].name;setOv('ovClear');SFX.win()}
 function nextSeason(){g.season++;g.state='play';setOv(null);g.night=1.2;banner(LEVELS[g.season].name+', Day 1');startSeason()}
-function score(){return g.stats.days*20+g.food*10+Math.round(g.hp)+g.hearts*100+g.stats.gar*150+(g.stats.bonus||0)*30+Object.keys(g.built).length*40}
+function score(){return g.stats.days*20+g.food*10+Math.round(g.hp)+g.hearts*100+g.stats.gar*150+(g.stats.bonus||0)*30+(g.stats.treasure||0)+(g.stats.best||0)*5+Object.keys(g.built).length*40}
 function startVictory(){g.state='victory';g.vic=0;g.crit.forEach(c=>c.flee=true);SFX.win()}
 function showWon(){g.state='won';const sc=score();let best=+store.get(BEST)||0;if(sc>best){best=sc;store.set(BEST,String(sc))}store.del(SAVE);
  $('wScore').textContent='Score '+sc;
- $('wStats').innerHTML='Days survived <b>'+g.stats.days+'</b><br>Food stored <b>'+g.food+'</b><br>Cabin strength <b>'+Math.ceil(g.hp)+' of '+g.max+'</b>'+(g.stats.hunt?'<br>Successful hunts <b>'+g.stats.hunt+'</b>':'')+(g.stats.gar?'<br>Alligator gar caught <b>'+g.stats.gar+'</b>':'')+'<br><span class="small">Best score '+best+'</span><br><b>Your family is growing!</b> A bigger new home is coming in Chapter 2.';
+ $('wStats').innerHTML='Days survived <b>'+g.stats.days+'</b><br>Food stored <b>'+g.food+'</b><br>Cabin strength <b>'+Math.ceil(g.hp)+' of '+g.max+'</b>'+(g.stats.hunt?'<br>Successful hunts <b>'+g.stats.hunt+'</b>':'')+(g.stats.best>2?'<br>Best swing streak <b>'+g.stats.best+'</b>':'')+(g.stats.finds?'<br>Lucky finds <b>'+g.stats.finds+'</b>':'')+(g.stats.gar?'<br>Alligator gar caught <b>'+g.stats.gar+'</b>':'')+'<br><span class="small">Best score '+best+'</span><br><b>Your family is growing!</b> A bigger new home is coming in Chapter 2.';
  setOv('ovWon');for(let i=0;i<70;i++){g.parts.push({x:R(0,W),y:R(-200,0),vx:R(-20,20),vy:R(40,110),g:20,l:R(3,6),m:6,c:pick(['#f08a3c','#ffffff','#2c4f93','#ffd23f','#7cc36b']),s:4})}}
 
 /* ===== BUILD MENU ===== */
@@ -599,6 +599,7 @@ function onHouse(p){return g.site&&Math.abs(p.x-g.site.x)<36&&p.y>g.site.y-34&&p
 function tapWorld(p){if(p.y<MY||p.y>MY+MH)return;
  const c=g.crit.filter(c=>!c.flee).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  if(c&&Math.hypot(c.x-p.x,c.y-p.y)<30){g.act={type:'shoo',c,on:true};g.tx=c.x;g.ty=c.y;return}
+ if(swingTap(p)){dragFrom=null;return}
  if(onHouse(p)){g.act={type:'house',on:false};goTo(g.site.x+(g.px<g.site.x?-8:8),g.site.y+22);return}
  if(g.state==='wave'){goTo(p.x,p.y);g.act=null;return}
  const an=g.animals.filter(a=>!a.run).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
@@ -629,7 +630,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const keys={};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
  if(keys[k])return;keys[k]=true;if(!g)return;
- if(k===' '||k==='e'||k==='enter'){if(g.state==='claim'&&g.pick){confirmClaim();return}if(g.fish){fishPress();return}if(g.hunt){huntPress();return}if(g.state==='play'||g.state==='wave')interact()}
+ if(k===' '||k==='e'||k==='enter'){if(g.state==='claim'&&g.pick){confirmClaim();return}if(g.fish){fishPress();return}if(g.hunt){huntPress();return}if(job()&&g.act.sw){swing();return}if(g.state==='play'||g.state==='wave')interact()}
  if(k==='b'&&g.state==='play')$('bBuild').click();if(k==='c')fireCannon();if(k==='escape'){if(g.menu)closeBuild();else if(g.fish)endFish()}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===' '||k==='e'||k==='enter')fishLet()});
 function kdir(){let x=0,y=0;if(keys.arrowleft||keys.a)x--;if(keys.arrowright||keys.d)x++;if(keys.arrowup||keys.w)y--;if(keys.arrowdown||keys.s)y++;return{x,y}}
@@ -640,6 +641,54 @@ function interact(){if(g.night>0||g.menu)return;const o=[];
  o.push([Math.hypot(PIT.x+18-g.px,PIT.y+8-g.py),{x:PIT.x,y:PIT.y}]);o.push([Math.hypot(CLAY.x-12-g.px,CLAY.y-8-g.py),{x:CLAY.x,y:CLAY.y}]);
  const k=ci(g.px,g.py);if(k>=0&&RD[k]-RW<14){const n=nearestType(g.px,g.py,0);if(n)o.push([10,n])}
  o.sort((a,b)=>a[0]-b[0]);if(o.length&&o[0][0]<40)tapWorld(o[0][1]);}
+
+/* ===== SWING METER: tap in the gold to work faster. Not tapping still works, slowly. Mashing is slower than waiting =====
+   hrs = hours of work for one piece. hit: goodSwing or perfectSwing hours at once. comboBonus hits in a row give a free piece */
+const JOBS={
+ chop:{hrs:CFG.chopHrs,key:'logs',one:'log',go:'CHOP!',snd:()=>SFX.chop(),col:['#c89a5a','#7a5a32','#f6d39a'],at:a=>[a.tree.x,a.tree.y-8],finds:[['Wild honey',2,0],['A pile of pecans',1,0],['Sweet mustang grapes',1,0]]},
+ stone:{hrs:CFG.stoneHrs,key:'stone',one:'stone',go:'DIG!',snd:()=>SFX.stone(),col:['#aaaaaa','#dddddd','#ffd23f'],at:()=>[PIT.x,PIT.y],finds:[['An old silver coin',0,40],['A sparkly crystal',0,30]]},
+ clay:{hrs:CFG.clayHrs,key:'clay',one:'clay',go:'DIG!',snd:()=>SFX.stone(),col:['#b5552e','#d8774a'],at:()=>[CLAY.x,CLAY.y],finds:[['A fat crawfish',1,0],['A pearly river shell',0,30]]},
+ build:{go:'HAMMER!',snd:()=>SFX.hammer(),col:['#f6d39a','#c89a5a'],at:()=>[g.site.x,g.site.y-8]}};
+const job=()=>g.state==='play'&&!g.menu&&g.night<=0&&g.act&&g.act.on?JOBS[g.act.type]:null;
+const goldW=()=>.32-.013*Math.min(10,g.combo),sweep=()=>1.15-.04*Math.min(10,g.combo);
+function pop(x,y,t,c,big,n){/* a new word replaces the last word, and pieces won together add up */
+ if(n){const q=g.pops.find(q=>q.n&&q.l>.8);if(q){q.n+=n;q.t='+'+q.n+' '+t+(t==='log'?'s':'');q.big=q.big||big;if(big)q.c=c;return}t='+'+n+' '+t}
+ g.pops=g.pops.filter(q=>!q.n!==!n);g.pops.push({x:clamp(x,40,W-40),y,t,c,big,n,l:1})}
+function newGold(o){const h=goldW()/2+.02;let z;do z=R(h,1-h);while(Math.abs(z-o.m)<.24);o.z=z}
+function gainOne(a,J,free){g[J.key]++;const[x,y]=J.at(a);puff(x,y,5,J.col,50);pop(g.px,g.py-38,J.one,free?'#ffd23f':'#ffffff',free,1)}
+function work(a,h){const J=JOBS[a.type];if(a.type==='build'){g.prog[a.id]=(g.prog[a.id]||0)+h;if(g.prog[a.id]>=a.p.hrs)finishBuild(a.p);return}
+ a.w+=h;while(a.w>=J.hrs&&g.act===a){a.w-=J.hrs;gainOne(a,J);if(a.type==='chop'&&--a.tree.logs<=0)timber(a.tree)}}
+function timber(t){t.fall=.001;t.dir=t.x>g.px?1:-1;g.act=null;pop(t.x,t.y-52,'TIMBER!','#ffd23f',true);SFX.miss()}
+function luckyFind(J,x,y){if(!J.finds||Math.random()>.035+.006*Math.min(10,g.combo))return;const[n,food,pts]=pick(J.finds);g.food+=food;g.stats.finds=(g.stats.finds||0)+1;g.stats.treasure=(g.stats.treasure||0)+pts;
+ SFX.win();puff(x,y,18,['#ffd23f','#ffffff','#f08a3c'],80);banner('Lucky find! '+n+'. Plus '+(food?food+' food.':pts+' points.'))}
+function swing(){const a=g.act,J=job(),o=a&&a.sw;if(!J||!o||o.stun>0||o.stop>0)return;const d=Math.abs(o.m-o.z),w=goldW()/2,[x,y]=J.at(a),wr=g.food>0?1:.5;
+ if(d>w){o.stun=.45;g.combo=0;SFX.miss();pop(x,y-68,'MISS','#ff8a7a');return}
+ const perf=d<w*.36;g.combo++;g.stats.swings=(g.stats.swings||0)+1;g.stats.best=Math.max(g.stats.best||0,g.combo);o.stop=.12;o.hit=.18;J.snd();{const n=[523,587,659,784,880,1047,1175,1319][Math.min(7,g.combo-1)];tone('square',n,n,.07,.06);if(perf)tone('square',n*1.5,n*1.5,.1,.05,.06)}
+ puff(x,y,perf?14:8,J.col,perf?110:75,40,220,3,.6);if(!calm)g.quake=perf?.12:.05;
+ pop(x,y-68,perf?'PERFECT!':pick(['NICE!','GOOD!','SOLID!']),perf?'#ffd23f':'#7cf06b',perf);
+ if(g.combo%CFG.comboBonus===0){SFX.catch();if(J.key){gainOne(a,J,true)}else work(a,.6*wr);hint('combo','Five good swings in a row earn a bonus. Keep it going!')}
+ luckyFind(J,x,y-10);newGold(o);if(g.act===a)work(a,(perf?CFG.perfectSwing:CFG.goodSwing)*wr)}
+function swingUpdate(a,dt,h){const J=JOBS[a.type],o=a.sw||(a.sw={m:0,d:1,z:.6,stun:0,stop:0,hit:0,snd:0});hint('swing','Swing in time! Tap when the marker is in the gold. No rush, he keeps working slowly either way.');
+ o.hit-=dt;if(o.stop>0){o.stop-=dt;return}if(o.stun>0){o.stun-=dt;return}
+ o.m+=o.d*dt/sweep();if(o.m>1){o.m=1;o.d=-1}if(o.m<0){o.m=0;o.d=1}
+ o.snd-=dt;if(o.snd<=0){o.snd=.55;J.snd();const[x,y]=J.at(a);puff(x,y,2,J.col,35,20,140,2)}
+ work(a,h*CFG.autoWork)}
+/* the meter always sits at the bottom of the map with a big button, clear of the finger and the work */
+const SB={x:44,y:MY+MH-92,w:312,h:86};
+function swingTap(p){const a=g.act;if(!job()||!a.sw)return false;const t=a.tree;if(p.x>SB.x-8&&p.x<SB.x+SB.w+8&&p.y>SB.y-4){swing();return true}if(a.type==='chop'&&Math.abs(p.x-t.x)<26&&p.y>t.y-46&&p.y<t.y+12){swing();return true}
+ if(a.type!=='build'&&onHouse(p))return false;if(g.garden&&Math.abs(p.x-g.garden.x)<20&&Math.abs(p.y-g.garden.y)<14)return false;
+ if(g.animals.some(n=>!n.run&&Math.hypot(n.x-p.x,n.y-10-p.y)<18))return false;
+ const[x,y]=JOBS[a.type].at(a);if(Math.hypot(p.x-(x+g.px)/2,p.y-(y+g.py-10)/2)<44){swing();return true}return false}
+function drawSwing(){for(const q of g.pops){ctx.globalAlpha=clamp(q.l*2.5,0,1);ctx.font=(q.big?18:14)+'px px8';ctx.textAlign='center';const y=Math.max(MY+48,Math.round(q.y-(1-q.l)*22));ctx.fillStyle='#0b1530';[[-1,0],[1,0],[0,-1],[0,1],[1,2]].forEach(([a,b])=>ctx.fillText(q.t,Math.round(q.x)+a*1.5,y+b*1.5));ctx.fillStyle=q.c;ctx.fillText(q.t,Math.round(q.x),y)}ctx.globalAlpha=1;
+ const J=job(),o=J&&g.act.sw;if(!o)return;const w=288,x=SB.x+12,y=SB.y+24,gw=Math.round(goldW()*w),gx=Math.round(x+o.z*w-gw/2),bad=o.stun>0,on=!bad&&Math.abs(o.m-o.z)<=goldW()/2,sh=bad?Math.round(Math.sin(g.t*60)*2):0,a=g.act;
+ ctx.save();ctx.translate(sh,0);ctx.fillStyle='#0b1530';rr(ctx,SB.x,SB.y,SB.w,SB.h,10);ctx.fill();ctx.strokeStyle='#d9601a';ctx.lineWidth=3;ctx.stroke();
+ ctx.font='14px px8';ctx.textAlign='left';ctx.fillStyle=bad?'#ff8a7a':'#ffffff';ctx.fillText(bad?'Oops! Steady now.':(g.stats.swings||0)<4?'Tap when the marker is in the gold!':g.combo>=CFG.comboBonus-1&&(g.combo+1)%CFG.comboBonus===0?'One more for a bonus!':'Swing in time!',x,SB.y+17);
+ if(g.combo>1){ctx.textAlign='right';ctx.fillStyle='#ffd23f';ctx.fillText(g.combo+' in a row',x+w,SB.y+17)}
+ ctx.fillStyle='#33456e';ctx.fillRect(x,y,w,18);ctx.fillStyle='#a8670c';ctx.fillRect(gx,y,gw,18);ctx.fillStyle='#ffb92e';ctx.fillRect(gx+2,y+2,gw-4,14);const cw=Math.round(gw*.36);ctx.fillStyle='#fff6c8';ctx.fillRect(Math.round(x+o.z*w-cw/2),y+2,cw,14);
+ const f=clamp(a.type==='build'?(g.prog[a.id]||0)/a.p.hrs:a.w/J.hrs,0,1);ctx.fillStyle='#33456e';ctx.fillRect(x,y+20,w,3);ctx.fillStyle='#7cc36b';ctx.fillRect(x,y+20,Math.round(w*f),3);
+ const mx=Math.round(x+o.m*w);ctx.fillStyle='#0b1530';ctx.fillRect(mx-5,y-3,10,24);ctx.fillStyle=bad?'#ff5a4a':'#ffffff';ctx.fillRect(mx-3,y-2,6,22);
+ const bx=x+44,by=y+27,bw=w-88,bh=30,dn=o.hit>0?2:0;ctx.fillStyle='#7a3208';ctx.fillRect(bx,by+3,bw,bh-3);ctx.fillStyle=bad?'#5a6484':on?'#2fae4a':'#d9601a';ctx.fillRect(bx,by+dn,bw,bh-4);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(bx,by+dn,bw,2);
+ const t=J.go,tw=pxW(F5,t,1)*2;ctx.translate(Math.round(200-tw/2),by+dn+6);ctx.scale(2,2);pxText(ctx,F5,t,0,0,'#ffffff','#0b1530',1);ctx.restore()}
 
 /* ===== CLAIM ===== */
 function pickSite(p){if(p.y<MY+40||p.y>MY+MH-30||p.x<34||p.x>366){banner('Pick a spot a little farther in.');return}
@@ -659,7 +708,8 @@ function pickSite(p){if(p.y<MY+40||p.y>MY+MH-30||p.x<34||p.x>366){banner('Pick a
 
 /* ===== UPDATE ===== */
 let lastBtn='';
-function update(dt){g.t+=dt;
+function update(dt){g.t+=dt;g.quake=Math.max(0,g.quake-dt);for(const q of g.pops)q.l-=dt*1.1;g.pops=g.pops.filter(q=>q.l>0);
+ for(const t of g.trees)if(t.fall>0&&t.fall<1){t.fall=Math.min(1,t.fall+dt/.75);if(t.fall>=1){SFX.thud();if(!calm)g.quake=.25;puff(t.x+t.dir*26,t.y,20,['#3f7a34','#5c9a48','#c89a5a'],90,30,160)}}
  for(const p of g.parts){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}g.parts=g.parts.filter(p=>p.l>0);
  if(g.ban.length){g.ban[0].life-=dt;if(g.ban[0].life<=0)g.ban.shift();if(g.ban.length>4)g.ban.splice(1,1)}
  if(g.hint){g.hint.t-=dt;if(g.hint.t<=0)g.hint=null}if(!g.hint&&g.hq.length)g.hint={text:g.hq.shift(),t:4.6};
@@ -704,13 +754,7 @@ function playUpdate(dt){
  moveMan(dt);
  const a=g.act;
  if(a&&a.on){
-  if(a.type==='chop'){a.w+=dh*wr;if(Math.random()<dt*3){SFX.chop();puff(a.tree.x,a.tree.y-6,3,['#c89a5a','#7a5a32'],40,20,140,2)}
-   if(a.w>=CFG.chopHrs){a.w-=CFG.chopHrs;g.logs++;a.tree.logs--;puff(g.px,g.py-20,1,'#ffd23f',0,30,0,4,.5);
-    if(a.tree.logs<=0){banner('That oak is all chopped up.');g.act=null}}}
-  else if(a.type==='clay'){a.w+=dh*wr;if(Math.random()<dt*2)SFX.stone();if(a.w>=CFG.clayHrs){a.w-=CFG.clayHrs;g.clay++;puff(CLAY.x,CLAY.y,4,'#b5552e',40)}}
-  else if(a.type==='stone'){a.w+=dh*wr;if(Math.random()<dt*2.5)SFX.stone();if(a.w>=CFG.stoneHrs){a.w-=CFG.stoneHrs;g.stone++;puff(PIT.x,PIT.y,4,'#aaaaaa',40)}}
-  else if(a.type==='build'){g.prog[a.id]=(g.prog[a.id]||0)+dh*wr;if(Math.random()<dt*3){SFX.hammer();puff(g.site.x+R(-20,20),g.site.y-R(0,16),2,'#f6d39a',40,20,100,2)}
-   if(g.prog[a.id]>=a.p.hrs)finishBuild(a.p)}}
+  if(JOBS[a.type])swingUpdate(a,dt,dh*wr)}
  if(a&&a.on&&a.type==='garden'&&a.mode&&g.act===a){a.w+=dh*wr;if(Math.random()<dt*2)SFX.hammer();
    if(a.w>=1){const gd=g.garden;if(a.mode==='plant'){gd.st='grow';gd.h=0;banner('Corn planted! It will be ready in a few days.');hint('cornfact','Austin: Settlers planted corn first. It grows fast and keeps well all winter.')}
     else{g.food+=CFG.harvest;gd.st='empty';gd.h=0;banner('Harvest time! Plus '+CFG.harvest+' food.');SFX.catch();puff(gd.x,gd.y,16,['#ffd23f','#7cc36b'],60)}g.act=null}}
@@ -780,7 +824,7 @@ function drawSchool(o,n){const im=IMG.FISHI,t=g.t+n*2.3;
  const c=(t%4.6)/1.1,x=o.x-16+c*32;if(c<1){f(x,o.y-Math.sin(c*Math.PI)*26,-1);
   if(c<.25||c>.75){ctx.fillStyle='#e8f6ff';const k=c<.5?c*4:(1-c)*4,sx=c<.5?o.x-16:o.x+16;for(let i=-2;i<3;i++)ctx.fillRect(Math.round(sx+i*5),Math.round(o.y+2-(3-Math.abs(i))*4*(1-k)),3,3)}}
  if(g.state==='play'||g.state==='claim'){ctx.fillStyle='#ffffff';ctx.font='11px px8';ctx.textAlign='center';ctx.fillText('fish',o.x,o.y+23)}}
-function drawTree(t){if(t.logs<=0){ctx.fillStyle='#6b4a2e';ctx.fillRect(t.x-6,t.y-4,12,6);ctx.fillStyle='#b08a5a';ctx.fillRect(t.x-4,t.y-5,8,2);return}
+function drawTree(t){if(t.logs<=0){if(t.fall>0&&t.fall<1){ctx.save();ctx.translate(t.x,t.y);ctx.rotate(t.dir*Math.round(t.fall*t.fall*9)/9*1.5);ctx.drawImage(IMG.TREE,-26,-42);ctx.restore();return}ctx.fillStyle='#6b4a2e';ctx.fillRect(t.x-6,t.y-4,12,6);ctx.fillStyle='#b08a5a';ctx.fillRect(t.x-4,t.y-5,8,2);return}
  const shake=g.act&&g.act.type==='chop'&&g.act.on&&g.act.tree===t?Math.sin(g.t*40)*1.2:0;
  const sway=g.wave&&LEVELS[g.season].wave==='storm'?Math.sin(g.t*6+t.x)*2.5:0;
  ctx.fillStyle='rgba(0,0,0,.18)';pel(ctx,Math.round(t.x),Math.round(t.y+2),20,5,2);
@@ -810,7 +854,7 @@ function drawMan(){const x=g.px,y=g.py,bob=Math.sin(g.t*3)*.8,moving=g.tx!=null|
  ctx.fillStyle='rgba(255,230,150,.22)';pel(ctx,Math.round(x),Math.round(y+1),11,4,2);
  const img=moving&&Math.floor(g.walkT*8)%2?IMG.MAN2:IMG.MAN;
  ctx.save();ctx.translate(Math.round(x),Math.round(y-33+bob));if(g.face<0)ctx.scale(-1,1);ctx.drawImage(img,-12,0);
- const a=g.act;if(a&&a.on&&(a.type==='chop'||a.type==='build'||a.type==='repair'||a.type==='stone'||a.type==='clay'||a.type==='garden')){const sw=Math.sin(g.t*14)>0;ctx.fillStyle='#5a3e26';ctx.fillRect(10,sw?14:18,8,2);ctx.fillStyle='#bbb';ctx.fillRect(sw?16:17,sw?11:16,3,5)}
+ const a=g.act;if(a&&a.on&&(a.type==='chop'||a.type==='build'||a.type==='repair'||a.type==='stone'||a.type==='clay'||a.type==='garden')){const sw=a.sw?a.sw.hit<=0&&a.sw.stun<=0&&Math.sin(g.t*11)>0:Math.sin(g.t*14)>0;ctx.fillStyle='#5a3e26';ctx.fillRect(10,sw?14:18,8,2);ctx.fillStyle='#bbb';ctx.fillRect(sw?16:17,sw?11:16,3,5)}
  ctx.restore();
  if(g.fish&&g.fish.ph!=='cast'){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.moveTo(x+g.face*12,y-26);ctx.lineTo(x+g.face*26,y-4);ctx.stroke()}}
 function drawCrit(c){const img=IMG[c.d.spr];ctx.fillStyle='rgba(0,0,0,.3)';pel(ctx,Math.round(c.x),Math.round(c.y),img.width/2,4,2);ctx.save();ctx.translate(Math.round(c.x),Math.round(c.y-img.height));if(c.face>0)ctx.scale(-1,1);ctx.drawImage(img,-img.width/2,0);ctx.restore();
@@ -928,7 +972,7 @@ function drawClaim(){if(g.state!=='claim')return;const p=g.pick;
   ctx.fillStyle='rgba(20,33,61,.9)';rr(ctx,10,MY+8,W-20,50,8);ctx.fill();const items=[['Flood safety',p.fs],['Tree safety',p.ts],['Water nearby',p.ws]];
   items.forEach(([l,v],i)=>{const x=22+i*124;ctx.fillStyle='#fff';ctx.font='11px px8';ctx.textAlign='left';ctx.fillText(l,x,MY+26);for(let j=0;j<3;j++){ctx.fillStyle=j<v?(v===3?'#7cc36b':v===2?'#ffd23f':'#e0453a'):'#33456e';ctx.fillRect(x+j*22,MY+34,18,12)}})}}
 function draw(){ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);
- ctx.save();if(g.wave&&LEVELS[g.season].wave==='storm'){ctx.translate(Math.sin(g.t*30)*.8,0)}
+ ctx.save();if(g.quake>0)ctx.translate(Math.round(Math.sin(g.t*70)*Math.min(3,g.quake*22)),0);if(g.wave&&LEVELS[g.season].wave==='storm'){ctx.translate(Math.sin(g.t*30)*.8,0)}
  ctx.beginPath();ctx.rect(0,MY,W,MH);ctx.clip();drawMap();
  const L=LEVELS[g.season];const list=[];g.trees.forEach(t=>list.push([t.y,()=>drawTree(t)]));
  if(g.site)list.push([g.site.y+10,()=>drawHouse(g.site.x,g.site.y,g.built,g.hp/g.max)]);
@@ -941,7 +985,7 @@ function draw(){ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);ctx.imageSmooth
  if(g.wave){const k=L.wave;if(k==='storm'){ctx.fillStyle='rgba(20,30,50,.35)';ctx.fillRect(0,MY,W,MH);if(g.wave.flash>.5){ctx.fillStyle='rgba(255,255,255,'+(g.wave.flash-.5)+')';ctx.fillRect(0,MY,W,MH)}}
   if(k==='freeze'){ctx.fillStyle='rgba(200,225,255,.28)';ctx.fillRect(0,MY,W,MH)}if(k==='fire'){ctx.fillStyle='rgba(255,120,40,.12)';ctx.fillRect(0,MY,W,MH)}if(k==='flood'){ctx.fillStyle='rgba(30,50,80,.15)';ctx.fillRect(0,MY,W,MH)}}
  g.crit.forEach(c=>{if(c.sayT>0)bubble(c.x,c.y-28,c.say)});
- drawGuide();drawClaim();const alOn=drawAlert();if(!alOn)drawGoal();
+ drawGuide();drawSwing();drawClaim();const alOn=drawAlert();if(!alOn)drawGoal();
  if(g.ban.length&&g.state!=='title'){const b=g.ban[0],lines=wrapText(b.t,340,'15px px8');const h=lines.length*18+12,y=g.state==='claim'&&g.pick?MY+66:g.state==='play'&&g.site&&!g.fish&&!g.hunt||alOn?MY+40:MY+10;
   ctx.globalAlpha=clamp(b.life*3,0,1);ctx.fillStyle='rgba(20,33,61,.92)';rr(ctx,20,y,W-40,h,8);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';lines.forEach((l,i)=>ctx.fillText(l,W/2,y+20+i*18));ctx.globalAlpha=1}
  drawFish();drawHunt();
@@ -1062,7 +1106,7 @@ titleScreen();requestAnimationFrame(loop);
 
 /* ===== TEST HOOKS ===== */
 window.__g=()=>g;window.__clay=()=>CLAY;
-window.__api={start:startGame,claim:(x,y)=>{if(g.state==='intro')startClaim();pickSite({x,y});confirmClaim()},step:(n,dt=1/60)=>{for(let i=0;i<n;i++)update(dt)},
+window.__api={start:startGame,swing,inGold:()=>{const o=job()&&g.act.sw;return o?Math.abs(o.m-o.z)<=goldW()/2&&o.stun<=0&&o.stop<=0:null},claim:(x,y)=>{if(g.state==='intro')startClaim();pickSite({x,y});confirmClaim()},step:(n,dt=1/60)=>{for(let i=0;i<n;i++)update(dt)},
  tap:(x,y)=>onDown({x,y}),startWave,startVictory,spawnCrit,fish:()=>{g.act={type:'fish',on:true};startFish()},hunt:()=>{animUpdate(9);g.animT=0;animUpdate(9);const a=g.animals[0];if(a){g.act={type:'hunt',a,on:true};startHunt(a)}},huntPress:()=>huntPress(),trade:()=>openTrade(),sick:()=>{g.sick={days:2,who:'Your daughter'}},fishPress,draw,openBuild,
  give:(f,l,s,c=0)=>{g.food+=f;g.logs+=l;g.stone+=s;g.clay+=c},buildAll:()=>{PARTS.forEach(p=>{if(!g.built[p.id]){g.built[p.id]=true;if(p.hp){g.hp+=p.hp;g.max+=p.hp}}})},
  season:n=>{g.season=n;startSeason();g.state='play';setOv(null)}};
