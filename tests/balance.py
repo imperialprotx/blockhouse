@@ -1,5 +1,5 @@
 # Plays full years at several skill levels and home spots and prints how many are won.
-# skill = chance each tenth of a second that the player reacts while reeling. Pass another html path to compare.
+# skill = chance each tenth of a second that the player taps once the bobber has been under for .3 seconds. Pass another html path to compare.
 import asyncio,os,sys
 from playwright.async_api import async_playwright
 BOT=r"""([sx,sy,skill,seed])=>{
@@ -8,7 +8,7 @@ BOT=r"""([sx,sy,skill,seed])=>{
  const need={foundation:[0,6,0],walls:[10,0,0],roof:[6,0,0],door:[2,0,0],chimney:[0,4,4],cannon:[2,2,0]},P=Object.keys(need);
  const act=()=>{const g=__g();
   if(g.menu){const b=[...document.querySelectorAll('#bList .bitem')].find(b=>!b.disabled);if(b)b.click();else document.querySelector('#bClose').click();return}
-  if(g.fish){const f=g.fish;if(f.ph==='cast')__api.fishPress();else if(f.ph==='bite'&&f.t>.3)__api.fishPress();else if(f.ph==='reel'){f.hold=Math.random()<skill?(f.fy>f.zY+f.zv*.15):f.hold}
+  if(g.fish){const f=g.fish;if(f.ph==='cast')__api.fishPress();else if(f.ph==='dive'&&f.t>.3&&Math.random()<skill)__api.fishPress();
     if(f.ph==='cast'&&g.food>=5){g.fish=null;g.act=null}return}
   if(g.act||g.tx!=null)return;
   if(g.state==='wave'){const c=g.crit.find(c=>!c.flee);if(c)__api.tap(c.x,c.y);else if(g.hp<g.max-20&&g.logs>=2)__api.tap(g.site.x,g.site.y);return}
