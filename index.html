@@ -138,16 +138,18 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
 <div id="ovHist" class="ov" style="justify-content:flex-start;padding-top:calc(var(--s)*50px)">
  <div class="card">
   <h2 style="margin-top:0">About the History</h2>
+  <h3>The Karankawa, the first people of this river</h3>
+  <p>Long before any settlers arrived, the Karankawa lived along the Texas coast and up the lower Brazos and Colorado rivers. They built round lodges of bent poles covered with hides and woven cane mats, and they fished the rivers and bays from dugout canoes. They are the Native people most closely tied to the early history of Fort Bend County.</p>
+  <p>When Austin's colony arrived on their land, the two sides were soon in conflict over the land and its food. In 1823 settlers killed at least 19 Karankawa at Skull Creek. In 1824 a Karankawa leader signed a treaty giving up their homelands east of the Guadalupe River. Over the following years the Karankawa were driven from the coast, and before the end of the 1800s they no longer lived as a nation. In the game you see their lodges and canoes across the river, a reminder of whose home this was first.</p>
   <h3>Stephen F. Austin</h3>
   <p>Stephen F. Austin (1793 to 1836) is often called the Father of Texas. He took over his father Moses Austin's plan to settle American families in what was then Mexican Texas. Starting in 1821 and 1822 he brought in the families remembered as the Old Three Hundred. Most were farmers from Louisiana, Alabama, Arkansas, Tennessee and Missouri. Austin trained as a lawyer and was a careful mapmaker. His 1830 map was the first map of Texas printed in the United States, and the hatchet he used to mark trees while surveying is kept in the Texas State Archives.</p>
   <h3>The Lively and the Fort</h3>
   <p>Some of the first settlers sailed from New Orleans on the schooner Lively. The crew mistook the Brazos River for the Colorado and landed on New Year's Day 1822. Led by William W. Little and Joseph Polley, the group traveled about 90 miles up the Brazos while rumors back home said they had drowned or starved.</p>
   <p>On a bluff at a big bend of the river, they built a double log cabin: two rooms with a covered passage between them and a small cannon on wheels in the passage. Records call it a little log shanty, but people called it the Fort. The settlement became known as Fort Settlement and then Fort Bend, which gave Fort Bend County its name in 1837. Richmond, the county seat, grew up on that same ground.</p>
-  <h3>The Karankawa</h3>
-  <p>Long before any settlers arrived, the Karankawa people lived along the Texas coast and the lower Brazos. They built round lodges of bent poles covered with hides and woven cane mats, and they traveled the rivers and bays in dugout canoes. Farther inland, the Tonkawa lived in hide tipis and some served as scouts for Austin's settlers.</p>
+  <h3>The Tonkawa</h3>
+  <p>Farther inland, the Tonkawa ranged between the Colorado and the Brazos and lived in short hide tipis. They welcomed Austin's colonists, traded with them peacefully, and some served as scouts for the settlers. In the game, the Tonkawa camp is where you trade hides or food for medicine. Native peoples across North America knew which plants could heal, and willow bark was widely used for fever and pain.</p>
   <h3>The whole story</h3>
-  <p>The colony's growth came at a real cost. Many Old Three Hundred families brought enslaved people with them, and the spread of the colony pushed the Karankawa off their homelands. This game focuses on building a home and weathering nature, but those people and that history are part of the story too.</p>
-  <p>In the game, the Tonkawa camp is where you trade hides or food for medicine. Native peoples across North America knew which plants could heal, and willow bark was widely used for fever and pain.</p>
+  <p>The colony's growth came at a real cost. Many Old Three Hundred families brought enslaved people with them, and the colony took the Karankawa homeland. This game focuses on building a home and weathering nature, but those people and that history are part of the story too.</p>
   <p class="small">In the game you build a simpler one room cabin, the first step toward a bigger home as your family grows. Characters and art in this game are original. Stephen F. Austin appears as a friendly cartoon guide.</p>
   <div style="text-align:center"><button class="btn" id="bHistClose">Close</button></div>
  </div>
@@ -598,6 +600,7 @@ function playUpdate(dt){
  if(g.night>0){g.night-=dt;if(g.night<=0)banner(LEVELS[g.season].name+', Day '+g.day);return}
  if(g.menu)return;g.pt+=dt;
  const dh=dt/CFG.hourSec*(g.fish?CFG.fishClock:g.hunt?CFG.huntClock:1);g.hour+=dh;const wr=g.food>0?1:.5;if(g.food<=0)hint('hungry','The pantry is empty! Hungry settlers work at half speed. Go fishing.');
+ if(g.pt>12)hint('karank','Austin: See the round lodges across the river? The Karankawa have lived on this river for generations, long before we came.');
  if(g.pt>1)hint('stonefirst','First comes the foundation. Tap the gray rocks to gather 6 stone.');
  if(g.pt>9)hint('fish','Tap the river to fish. Your family eats 2 food every night.');
  if(g.pt>18)hint('chop','Tap a big oak to chop logs for the walls and roof.');
@@ -669,6 +672,8 @@ function drawMap(){ctx.imageSmoothingEnabled=false;ctx.drawImage(TC,0,MY,W,MH);
   if(g.state==='play'&&(gd.st==='empty'||gd.st==='ripe')){ctx.fillStyle=gd.st==='ripe'?(Math.sin(g.t*6)>0?'#ffd23f':'#fff'):'rgba(255,255,255,.8)';ctx.font='bold 9px system-ui';ctx.textAlign='center';ctx.fillText(gd.st==='ripe'?'ripe!':'garden',x,y+18)}}
  LODGES.forEach(l=>{ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(l.x,l.y+2,18,4,0,0,7);ctx.fill();ctx.fillStyle='#9a7448';ctx.beginPath();ctx.ellipse(l.x,l.y,16,14,0,Math.PI,0);ctx.fill();
   ctx.fillStyle='#c9a66b';for(let i=-12;i<=12;i+=6)ctx.fillRect(l.x+i,l.y-12+Math.abs(i)*.6,2,12-Math.abs(i)*.6);ctx.fillStyle='#d8bc86';ctx.fillRect(l.x-16,l.y-6,32,2);ctx.fillStyle='#3a2716';ctx.fillRect(l.x-3,l.y-8,6,8);});
+ {const tt=(g.t%46)/26;if(tt<1){const total=RIV.length-1,f=1-tt,seg=Math.min(total-1,Math.floor(f*total)),u=f*total-seg,p0=RIV[seg],p1=RIV[seg+1],cx=p0[0]+(p1[0]-p0[0])*u+5,cy=p0[1]+(p1[1]-p0[1])*u+4;
+  if(cx>0&&cx<W&&cy>MY&&cy<MY+MH){ctx.fillStyle='#4a321e';rr(ctx,cx-11,cy-2,22,5,2);ctx.fill();ctx.fillStyle='#2b1d12';ctx.fillRect(cx-2,cy-9,4,7);ctx.fillStyle='#1e1a16';ctx.fillRect(cx-2,cy-12,4,3);ctx.fillStyle='#7a5a32';const pw=Math.sin(g.t*4)>0?1:-1;ctx.fillRect(cx+pw*3,cy-7,1,10)}}}
  if(CANOE){ctx.fillStyle='#5a3e26';rr(ctx,CANOE.x-14,CANOE.y-3,28,6,3);ctx.fill();ctx.fillStyle='#2b1d12';ctx.fillRect(CANOE.x-10,CANOE.y-1,20,2)}
  ctx.fillStyle='#8f8f8f';[[0,0,9],[12,4,7],[-10,6,6],[4,10,8]].forEach(([a,b,r])=>{ctx.beginPath();ctx.arc(PIT.x+a,PIT.y+b,r,0,7);ctx.fill()});
  ctx.fillStyle='#a8492a';ctx.beginPath();ctx.ellipse(CLAY.x,CLAY.y,13,8,0,0,7);ctx.fill();ctx.fillStyle='#c8653a';ctx.fillRect(CLAY.x-7,CLAY.y-3,6,3);ctx.fillRect(CLAY.x+2,CLAY.y+1,5,2);ctx.fillStyle='#7a3a20';ctx.fillRect(CLAY.x-2,CLAY.y-5,4,2);

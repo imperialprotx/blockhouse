@@ -21,7 +21,7 @@ Neil is not a programmer. Keep explanations short and practical, and end each re
 - Fever event (summer, sometimes winter): trade 2 hides or 4 food at the Tonkawa camp for willow bark tea within 2 days, or lose a heart. A hide also trades for 3 dried meat any time.
 - Each season ends with a nature wave tied to a visible piece of the house: spring flood (foundation and high ground), summer wildfire (oaks near the house make it worse), fall hurricane (roof, nearby oak limbs), winter blue norther (chimney). Critters taunt in speech bubbles and are shooed by tapping them or firing the cannon. The door halves critter damage. Tap the house during a wave to patch it with logs.
 - Win screen: "You Rule Your Home!", the Austin quote, score, Share, Play again, a "Book your inspection" link to https://www.ruleyourhome.com, and a tease that the family is growing and a bigger new home comes in Chapter 2.
-- About the History page (Austin, the Lively, the Fort, the Karankawa, the Tonkawa, and an honest note about slavery and the displacement of the Karankawa).
+- About the History page: opens with the Karankawa as the first people of the river (including the 1823 Skull Creek killings and the 1824 treaty), then Austin, the Lively and the Fort, the Tonkawa, and an honest note about slavery.
 - Progress saves to localStorage at the start of each season, with an in-memory fallback.
 
 Tune with the numbers in `CFG`, `LEVELS`, `PARTS`, `FISH`, `ANIM` and `CRIT` at the top of the script. Levels differ by config numbers, never by new code paths.
@@ -29,7 +29,7 @@ Tune with the numbers in `CFG`, `LEVELS`, `PARTS`, `FISH`, `ANIM` and `CRIT` at 
 ## Guardrails (must follow)
 
 - No Native people, Mexican soldiers or any real group as enemies. Threats are nature and animals only. The cannon is used only against nature and critters, never people.
-- The Karankawa appear only as peaceful background (round lodges with smoke and a dugout canoe across the river). The Tonkawa camp is the friendly trading partner. That is historically grounded, since the Tonkawa traded with and scouted for Austin's settlers. Draw the trader as an ordinary person with no headdress clichés, speaking plain English ("Welcome, neighbor.").
+- The Karankawa are the Native people most closely tied to Fort Bend County's early history. In the game they appear only as peaceful background: round lodges with smoke and a beached dugout canoe across the river, a canoe that paddles down the river now and then, and an early Austin line ("The Karankawa have lived on this river for generations, long before we came."). Neil chose not to make them the trading partners, because Austin's colony and the Karankawa were in conflict by 1823 and 1824. The History page opens with them and tells plainly what happened to them. The Tonkawa camp is the friendly trading partner. That is historically grounded, since the Tonkawa traded with and scouted for Austin's settlers. Draw the trader as an ordinary person with no headdress clichés, speaking plain English ("Welcome, neighbor.").
 - Don't use the Oregon Trail name, look, characters or famous lines. All art and characters are original. Austin is drawn as a friendly original cartoon.
 - No gore. Cartoony, warm, family friendly.
 - Not an inspection game. No inspection jargon in gameplay. The only business tie-ins are the logo, the "Rule Your Home" wording and the booking link.
