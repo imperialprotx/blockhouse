@@ -1,0 +1,61 @@
+# The Blockhouse
+
+A free browser game from Imperial Pro Inspection ("Rule Your Home", ruleyourhome.com), owned by Neil Arnold in Fort Bend County, Texas. It is a thank you clients get after their inspection. It should be fun first. The home tie-in sits underneath: build a home step by step, pick a good spot, protect it from nature.
+
+Neil is not a programmer. Keep explanations short and practical, and end each reply with a short "what's done / what's next" list.
+
+## Files
+
+- `index.html`: the whole game in one self-contained file (HTML, CSS, JS, pixel art, synthesized sound). No libraries, no build step, no image or audio files, no external requests. Keep it under 200 KB.
+- `docs/game-brief.md`: Neil's original game brief (history, guardrails, look and feel).
+- `docs/build-framework.md`: the engineering playbook used for Neil's earlier game "Why a Shark?" (whyashark.com). Follow it.
+- `tests/`: Playwright scripts that drive the game through `window.__api` without playing it by hand. Screenshots go to `shots/` (gitignored).
+
+## Current game (Version 3)
+
+- Title screen, then a short intro (the schooner Lively lands at the wrong river, New Year's Day 1822), then you claim land on a map of the Brazos bend. Austin rates the spot for flood safety, tree safety and water nearby.
+- Four seasons of 4 days each (about 24 seconds a day). The clock runs at half speed while fishing or hunting.
+- Materials: logs (oaks), stone (gray rocks), clay (red riverbank patch).
+- The cabin goes up in 6 visible steps, in order: stone foundation (6 stone), log walls (10 logs), roof (6 logs), door (2 logs), stone chimney (4 stone, 4 clay), cannon (2 logs, 2 stone). A goal bar at the top of the map shows the next step and the materials still needed. Austin gives one true line when each step finishes.
+- Food: fishing mini game (perch, bass, catfish, rare alligator gar), hunting mini game (deer, turkey, rabbit; one shot, no blood, a hit pops +food and the animal bounds off; deer give a hide), and a corn garden (plant, grows about 30 game hours, faster in rain, harvest 6 food; nothing grows in winter). The family eats 2 food a night. A hungry night costs a heart, and an empty pantry halves work speed.
+- Fever event (summer, sometimes winter): trade 2 hides or 4 food at the Tonkawa camp for willow bark tea within 2 days, or lose a heart. A hide also trades for 3 dried meat any time.
+- Each season ends with a nature wave tied to a visible piece of the house: spring flood (foundation and high ground), summer wildfire (oaks near the house make it worse), fall hurricane (roof, nearby oak limbs), winter blue norther (chimney). Critters taunt in speech bubbles and are shooed by tapping them or firing the cannon. The door halves critter damage. Tap the house during a wave to patch it with logs.
+- Win screen: "You Rule Your Home!", the Austin quote, score, Share, Play again, a "Book your inspection" link to https://www.ruleyourhome.com, and a tease that the family is growing and a bigger new home comes in Chapter 2.
+- About the History page (Austin, the Lively, the Fort, the Karankawa, the Tonkawa, and an honest note about slavery and the displacement of the Karankawa).
+- Progress saves to localStorage at the start of each season, with an in-memory fallback.
+
+Tune with the numbers in `CFG`, `LEVELS`, `PARTS`, `FISH`, `ANIM` and `CRIT` at the top of the script. Levels differ by config numbers, never by new code paths.
+
+## Guardrails (must follow)
+
+- No Native people, Mexican soldiers or any real group as enemies. Threats are nature and animals only. The cannon is used only against nature and critters, never people.
+- The Karankawa appear only as peaceful background (round lodges with smoke and a dugout canoe across the river). The Tonkawa camp is the friendly trading partner. That is historically grounded, since the Tonkawa traded with and scouted for Austin's settlers. Draw the trader as an ordinary person with no headdress clichés, speaking plain English ("Welcome, neighbor.").
+- Don't use the Oregon Trail name, look, characters or famous lines. All art and characters are original. Austin is drawn as a friendly original cartoon.
+- No gore. Cartoony, warm, family friendly.
+- Not an inspection game. No inspection jargon in gameplay. The only business tie-ins are the logo, the "Rule Your Home" wording and the booking link.
+- No ads, no tracking, no analytics, no data collection, no forms. External links use target _blank and rel noopener.
+- Visible game text: no hyphens, no em dashes, short plain sentences.
+- No alert, confirm or prompt anywhere. localStorage only inside try/catch. roundRect always has a rect fallback. Respect prefers-reduced-motion. Sound starts muted.
+
+## Testing
+
+```
+pip install playwright && python -m playwright install chromium
+python tests/playthrough.py      # every screen through to the win screen; prints ERRORS []
+python tests/build_stages.py     # cabin build steps
+python tests/food_and_trade.py   # garden, hunting, fever, trade
+python tests/tuning_bot.py       # idle player should lose spring; a builder on the bluff should survive it
+```
+
+Also run `node --check` on the extracted script after edits. Look at the screenshots; don't assume.
+
+## Deploy
+
+Free hosting on Netlify (or Cloudflare Pages) from this GitHub repo, imperialprotx/blockhouse. No build command, publish directory is the repo root. The domain isn't chosen yet: blockhousegame.com or old300trail.com.
+
+## Still to do
+
+- Neil's phone playtest feedback.
+- Short intro journey up the Brazos (optional, skippable).
+- Netlify deploy and custom domain.
+- Later: Chapter 2 (a bigger new home on the same land as the family grows), then more chapters jumping forward in time. A possible "Alamo: What If?" bonus chapter, clearly labeled as a what if.
