@@ -78,8 +78,8 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 
 ## Still to do
 
-- Neil's phone playtest feedback on the food fix.
-- Next rounds, in order: work feel (tap along chopping, combos, lucky finds), cabin piece celebrations, livelier disasters with season stars, full retro pass. Trim a full year from about 10 minutes to 7 or 8 (Neil agreed).
+- Status: Neil called the game good enough to be live on Dec 26, 2026 and paused new work. Rounds 1 (food, fishing, hunting) and 2 (swing meter, 8 minute year) are live. Playtest reports from Neil and his daughter come first when work starts again.
+- Round 3 when Neil is ready: cabin piece celebrations, livelier disasters with season stars. After that a full retro pass (music, limited palette), then a journal, daily goals and unlockables.
 - Neil to make the GitHub repo private.
 - Short intro journey up the Brazos (optional, skippable).
 - Later: Chapter 2 (a bigger new home on the same land as the family grows), then more chapters jumping forward in time. A possible "Alamo: What If?" bonus chapter, clearly labeled as a what if.
