@@ -70,9 +70,9 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 
 - Live on Netlify: project "blockhousegame" (Pierless team; there is also a newer, empty Pier less Foundation team, which is the wrong one), at https://blockhousegame.netlify.app. The "Powered by Netlify" badge is turned off so it can't cover the game's buttons.
 - Domain: blockhousegame.com, registered at Dynadot. DNS uses Dynadot DNS with an A record @ to 75.2.60.5 and a CNAME www to blockhousegame.netlify.app. Netlify shows blockhousegame.com as the primary domain, and www redirects to it. HTTPS turns on once the DNS has spread.
-- The first deploy was a manual upload of index.html. To get automatic deploys from this repo, the Netlify GitHub app needs access to imperialprotx/blockhouse (GitHub asks Neil for an email code). Then link the repo in Netlify (Project configuration > Build and deploy > Link repository) with no build command and the repo root as the publish directory.
+- The first deploy was a manual upload of index.html. Automatic deploys are left off on purpose, see Netlify credits below.
 
-- Pushing does not deploy yet (the repo link is not working). Until it is, publish after each push with the Netlify connector: deploy-site for site bc660a70-a603-4257-8423-9a763853147a, run from a clean folder holding only index.html and netlify.toml, with NODE_USE_ENV_PROXY=1 in cloud sessions.
+- Pushing does not deploy. Publish once per finished round with the Netlify connector: deploy-site for site bc660a70-a603-4257-8423-9a763853147a, run from a clean folder holding only index.html and netlify.toml, with NODE_USE_ENV_PROXY=1 in cloud sessions.
 - `netlify.toml` sets the publish folder and keeps CLAUDE.md, docs and tests off the public website.
 
 ## Still to do
@@ -81,7 +81,6 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 - Next rounds, in order: work feel (tap along chopping, combos, lucky finds), cabin piece celebrations, livelier disasters with season stars, full retro pass. Trim a full year from about 10 minutes to 7 or 8 (Neil agreed).
 - Neil to make the GitHub repo private.
 - Short intro journey up the Brazos (optional, skippable).
-- Link this repo to the Netlify project for automatic deploys.
 - Later: Chapter 2 (a bigger new home on the same land as the family grows), then more chapters jumping forward in time. A possible "Alamo: What If?" bonus chapter, clearly labeled as a what if.
 
 ## Netlify credits (watch these)
