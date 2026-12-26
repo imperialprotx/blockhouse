@@ -170,7 +170,7 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
 <script>
 'use strict';
 /* ===== CONFIG ===== */
-const CFG={title:'The Blockhouse',subtitle:'Fort Bend, Texas, 1822',hourSec:2,dayHours:12,days:4,startFood:6,eat:2,maxHearts:3,fedNights:2,basket:4,retryHearts:2,retryFood:4,smallFish:1,walk:72,treeLogs:7,chopHrs:1,stoneHrs:1.4,clayHrs:1.2,huntClock:.5,gardenHrs:30,harvest:6,fishClock:.5,cannonCd:10,url:'https://www.ruleyourhome.com'};
+const CFG={title:'The Blockhouse',subtitle:'Fort Bend, Texas, 1822',hourSec:2,dayHours:12,days:4,startFood:6,eat:2,maxHearts:3,bonusOdds:.65,bonusFood:2,bonusHit:14,fedNights:2,basket:4,retryHearts:2,retryFood:4,smallFish:1,walk:72,treeLogs:7,chopHrs:1,stoneHrs:1.4,clayHrs:1.2,huntClock:.5,gardenHrs:30,harvest:6,fishClock:.5,cannonCd:10,url:'https://www.ruleyourhome.com'};
 const LEVELS=[
  {name:'Spring',fishSink:1.15,wave:'flood',waveName:'The Brazos is flooding!',flood:.5,dur:18,crit:'gator',crits:3,raid:'raccoon',rain:.45,tint:null,
   intro:'Spring rains swell the Brazos. Lay a stone foundation and raise your walls before the flood.',
@@ -419,7 +419,7 @@ function showClear(){const L=LEVELS[g.season];g.state='clear';$('cTitle').textCo
  $('cStats').innerHTML='Home strength <b>'+Math.ceil(g.hp)+' of '+g.max+'</b><br>Food stored <b>'+g.food+'</b><br>Days survived <b>'+g.stats.days+'</b>';
  $('bNext').textContent='On to '+LEVELS[g.season+1].name;setOv('ovClear');SFX.win()}
 function nextSeason(){g.season++;g.state='play';setOv(null);g.night=1.2;banner(LEVELS[g.season].name+', Day 1');startSeason()}
-function score(){return g.stats.days*20+g.food*10+Math.round(g.hp)+g.hearts*100+g.stats.gar*150+Object.keys(g.built).length*40}
+function score(){return g.stats.days*20+g.food*10+Math.round(g.hp)+g.hearts*100+g.stats.gar*150+(g.stats.bonus||0)*30+Object.keys(g.built).length*40}
 function startVictory(){g.state='victory';g.vic=0;g.crit.forEach(c=>c.flee=true);SFX.win()}
 function showWon(){g.state='won';const sc=score();let best=+store.get(BEST)||0;if(sc>best){best=sc;store.set(BEST,String(sc))}store.del(SAVE);
  $('wScore').textContent='Score '+sc;
@@ -503,24 +503,33 @@ function animUpdate(dt){g.animT-=dt;const want=g.season===3?1:2;
  g.animals=g.animals.filter(a=>a.x>-30&&a.x<430&&a.y>MY-20);}
 function drawAnimal(a){const img=IMG[a.d.spr],hop=a.run?Math.abs(Math.sin(a.t*12))*6:0;ctx.fillStyle='rgba(0,0,0,.25)';pel(ctx,Math.round(a.x),Math.round(a.y),img.width/2.4,3,2);
  ctx.save();ctx.translate(Math.round(a.x),Math.round(a.y-img.height-hop));if(a.face>0)ctx.scale(-1,1);ctx.drawImage(img,-img.width/2,0);ctx.restore();}
-function startHunt(a){g.hunt={a,k:a.d,ph:'aim',t:0,ax:R(100,300),av:(Math.random()<.5?-1:1)*R(50,80),cx:200};g.face=a.x>g.px?1:-1;hint('huntfact','Tap when the sight turns green. You get one shot.')}
+/* Bonus animal (Neil's idea): a small fast one sometimes dashes across the back, up to twice a hunt.
+   The sight lifts to the back row, starts behind it and sweeps past it once, turning gold on target. Worth bonusFood extra */
+function startHunt(a){g.hunt={a,k:a.d,ph:'aim',t:0,far:null,runs:Math.random()<CFG.bonusOdds?2:0,next:R(.9,2.2),mix:0,cy:440,bonus:null,ax:R(100,300),av:(Math.random()<.5?-1:1)*R(50,80),cx:200};g.face=a.x>g.px?1:-1;hint('huntfact','Tap when the sight turns green. You get one shot. Gold means a bonus animal.')}
+const onNear=h=>h.mix<.1&&Math.abs(h.cx-h.ax)<h.k.hit,onFar=h=>!!h.far&&h.mix>.9&&Math.abs(h.cx-h.far.x)<CFG.bonusHit;
 function endHunt(){if(!g.hunt)return;const a=g.hunt.a;if(g.hunt.ph!=='aim'){g.animals=g.animals.filter(x=>x!==a)}g.hunt=null;if(g.act&&g.act.type==='hunt')g.act=null}
 function huntPress(){const h=g.hunt;if(!h||h.ph!=='aim')return;SFX.shot();puff(200,470,12,['#dddddd','#ffffff'],60,20,-10,4,.8);
- if(Math.abs(h.cx-h.ax)<h.k.hit){h.ph='hit';h.t=0;g.food+=h.k.food;g.hides+=h.k.hide;g.stats.hunt=(g.stats.hunt||0)+1;SFX.catch();
+ if(onFar(h)){const k=h.far.k,n=k.food+CFG.bonusFood;h.bonus=k;h.ph='hit';h.t=0;g.food+=n;g.hides+=k.hide;g.stats.hunt=(g.stats.hunt||0)+1;g.stats.bonus=(g.stats.bonus||0)+1;SFX.win();banner('Bonus '+k.name+'! Plus '+n+' food'+(k.hide?' and 1 hide.':'.'))}
+ else if(onNear(h)){h.ph='hit';h.t=0;g.food+=h.k.food;g.hides+=h.k.hide;g.stats.hunt=(g.stats.hunt||0)+1;SFX.catch();
   banner('Got it! Plus '+h.k.food+' food'+(h.k.hide?' and 1 hide.':'.'));if(h.k.hide)hint('hide','Deer hides are good for trading at the Tonkawa camp.')}
  else{h.ph='miss';h.t=0;SFX.miss()}}
 function huntUpdate(dt){const h=g.hunt;if(!h)return;h.t+=dt;
- if(h.ph==='aim'){h.ax+=h.av*dt;if(h.ax<80){h.ax=80;h.av=Math.abs(h.av)}if(h.ax>320){h.ax=320;h.av=-Math.abs(h.av)}if(Math.random()<dt*.5)h.av*=-1;h.th=(h.th||0)+h.k.aim*dt*(Math.abs(h.cx-h.ax)<h.k.hit+6?.5:1);h.cx=200+125*Math.sin(h.th)}
- else{h.ax+=(h.ax<200?-1:1)*(h.ph==='hit'?220:300)*dt;if(h.t>1.4){h.a.run=true;h.a.face=h.a.x<200?-1:1;endHunt()}}}
+ if(h.ph==='aim'){h.ax+=h.av*dt;if(h.ax<80){h.ax=80;h.av=Math.abs(h.av)}if(h.ax>320){h.ax=320;h.av=-Math.abs(h.av)}if(Math.random()<dt*.5)h.av*=-1;h.th=(h.th||0)+(h.mix>.5?0:h.k.aim*dt*(Math.abs(h.cx-h.ax)<h.k.hit+6?.5:1));
+  const F=h.far;let up=false;if(!F){h.next-=dt;if(h.runs>0&&h.next<=0){h.runs--;const d=Math.random()<.5?1:-1;h.far={k:ANIM[pick(['rabbit','rabbit','turkey','turkey','deer'])],d,x:200-d*170,v:R(135,175),t:0,gap:-R(62,88),rel:R(130,180)};SFX.splash()}}
+  else{F.t+=dt;F.x+=F.d*F.v*dt;if(F.t>.25){up=F.gap<62;if(h.mix>.9)F.gap+=F.rel*dt}if(Math.abs(F.x-200)>185){h.far=null;h.next=R(1.4,2.6)}}
+  h.mix=clamp(h.mix+(up?dt:-dt)/.3,0,1);const lo=200+125*Math.sin(h.th),hi=h.far?clamp(h.far.x+h.far.d*h.far.gap,56,344):h.cx;h.cx=lo+(hi-lo)*h.mix;h.cy=440-96*h.mix}
+ else{h.ax+=(h.ax<200?-1:1)*(h.ph==='hit'?220:300)*dt;if(h.far){h.far.t+=dt;h.far.x+=h.far.d*260*dt}if(h.t>1.4){h.a.run=true;h.a.face=h.a.x<200?-1:1;endHunt()}}}
 function drawHunt(){const h=g.hunt;if(!h)return;ctx.fillStyle='rgba(20,33,61,.92)';rr(ctx,FP.x,FP.y,FP.w,FP.h,12);ctx.fill();ctx.strokeStyle='#d9601a';ctx.lineWidth=3;ctx.stroke();
  ctx.fillStyle='#bfe0ef';rr(ctx,42,196,316,200,8);ctx.fill();ctx.fillStyle='#c9b25c';ctx.fillRect(42,396,316,140);ctx.fillStyle='#a8964a';for(let i=0;i<30;i++)ctx.fillRect(46+(i*37)%306,404+(i*23)%124,3,6);
- ctx.fillStyle='#6f9a45';pel(ctx,114,396,68,20,4,true);pel(ctx,286,396,72,28,4,true);
- const img=IMG[h.k.spr],sc=3,hop=Math.abs(Math.sin(h.t*(h.ph==='aim'?6:14)))*(h.ph==='aim'?4:16);
- ctx.save();const s2=2.6;ctx.translate(Math.round(h.ax),Math.round(462-img.height*s2-hop));ctx.scale(h.av>0||h.ph!=='aim'&&h.ax>200?-s2:s2,s2);ctx.drawImage(img,-img.width/2,0);ctx.restore();
- if(h.ph==='hit'){ctx.fillStyle='#ffd23f';ctx.font='22px px8';ctx.textAlign='center';ctx.fillText('+'+h.k.food+' food',200,380-h.t*30)}
- if(h.ph==='aim'){const on=Math.abs(h.cx-h.ax)<h.k.hit;for(let n=0;n<2;n++){ctx.strokeStyle=n?(on?'#4dff6a':'#ffffff'):'#14213d';ctx.lineWidth=(on?4:2)+(n?0:3);ctx.beginPath();ctx.rect(h.cx-14,426,28,28);[[-24,0,-9,0],[24,0,9,0],[0,-24,0,-9],[0,24,0,9]].forEach(([a,b,c,d])=>{ctx.moveTo(h.cx+a,440+b);ctx.lineTo(h.cx+c,440+d)});ctx.stroke()}panelBtn(on?'SHOOT!':'WAIT',on,on?'#2fae4a':'#33456e')}
+ ctx.fillStyle='#5f8a4a';pel(ctx,114,336,68,20,4,true);pel(ctx,286,336,72,28,4,true);ctx.fillStyle='#8fae58';ctx.fillRect(42,336,316,60);ctx.fillStyle='#7d9c4a';for(let i=0;i<22;i++)ctx.fillRect(46+(i*53)%306,342+(i*17)%46,3,4);ctx.fillStyle='#a8964a';ctx.fillRect(42,394,316,2);
+ ctx.save();ctx.beginPath();ctx.rect(42,196,316,340);ctx.clip();
+ if(h.far){const F=h.far,im=IMG[F.k.spr],s=1.5;ctx.fillStyle='rgba(0,0,0,.25)';pel(ctx,Math.round(F.x),362,Math.round(im.width*s/2.4),4,2);ctx.save();ctx.translate(Math.round(F.x),Math.round(362-im.height*s-Math.abs(Math.sin(F.t*15))*9));ctx.scale(F.d>0?-s:s,s);ctx.drawImage(im,-im.width/2,0);ctx.restore()}
+ const img=IMG[h.k.spr],hop=Math.abs(Math.sin(h.t*(h.ph==='aim'?6:14)))*(h.ph==='aim'?4:16);
+ ctx.save();const s2=2.6;ctx.translate(Math.round(h.ax),Math.round(462-img.height*s2-hop));ctx.scale(h.av>0||h.ph!=='aim'&&h.ax>200?-s2:s2,s2);ctx.drawImage(img,-img.width/2,0);ctx.restore();ctx.restore();
+ if(h.ph==='hit'){ctx.fillStyle=h.bonus?'#a8480f':'#14213d';ctx.font='22px px8';ctx.textAlign='center';ctx.fillText(h.bonus?'BONUS! +'+(h.bonus.food+CFG.bonusFood)+' food':'+'+h.k.food+' food',200,(h.bonus?300:320)-h.t*30)}
+ if(h.ph==='aim'){const au=onFar(h),on=au||onNear(h),y=Math.round(h.cy);for(let n=0;n<2;n++){ctx.strokeStyle=n?(au?'#ffd23f':on?'#4dff6a':'#ffffff'):'#14213d';ctx.lineWidth=(on?4:2)+(n?0:3);ctx.beginPath();ctx.rect(h.cx-14,y-14,28,28);[[-24,0,-9,0],[24,0,9,0],[0,-24,0,-9],[0,24,0,9]].forEach(([a,b,c,d])=>{ctx.moveTo(h.cx+a,y+b);ctx.lineTo(h.cx+c,y+d)});ctx.stroke()}panelBtn(au?'BONUS SHOT!':on?'SHOOT!':'WAIT',on,au?'#c98a12':on?'#2fae4a':'#33456e')}
  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='16px px8';
- const top=h.ph==='aim'?'Tap when the sight turns green!':h.ph==='hit'?'Nice shot! The '+h.k.name+' bounds away.':'Missed! The '+h.k.name+' ran off.';
+ const top=h.ph==='aim'?(h.far?'A fast one! Gold sight means bonus food!':'Tap when the sight turns green!'):h.bonus?'Great shot! That '+h.bonus.name+' was fast!':h.ph==='hit'?'Nice shot! The '+h.k.name+' bounds away.':'Missed! The '+h.k.name+' ran off.';
  wrapText(top,310,'16px px8').forEach((l,i)=>ctx.fillText(l,200,176+i*18));
  ctx.fillStyle='#b9c4dd';ctx.font='12px px8';ctx.fillText('Tap outside this box to stop hunting.',200,566);}
 function openTrade(){g.menu=true;const sick=g.sick;$('trMsg').textContent=sick?'Welcome, neighbor. Willow bark tea will help bring the fever down. What can you trade?':'Welcome, neighbor. Good deer hides are always welcome here.';
