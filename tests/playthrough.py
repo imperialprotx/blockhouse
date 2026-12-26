@@ -44,7 +44,7 @@ async def main():
     await pg.evaluate("__api.step(1200)");await pg.wait_for_timeout(200)
     print(await pg.evaluate("__g().state"))
     await pg.evaluate("__api.step(400)");await pg.wait_for_timeout(500);await sh('13_won')
-    await pg.click('#bHist2');await pg.wait_for_timeout(200);await sh('14_hist')
+    await pg.click('#bVisit');await pg.wait_for_timeout(200);await sh('14_hist')
     print('ERRORS',errs)
     await b.close()
 asyncio.run(main())

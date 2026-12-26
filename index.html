@@ -30,7 +30,8 @@ body{display:flex;align-items:center;justify-content:center;font-family:px8,syst
 #wrap{position:relative;overflow:hidden;--s:1}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(20,33,61,.9);padding:calc(var(--s)*22px);box-sizing:border-box;overflow-y:auto;touch-action:pan-y;z-index:5}
-.ov.on{display:flex}
+.ov.on{display:flex;justify-content:safe center}
+.two{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(var(--s)*16px)}
 .ov.light{background:rgba(20,33,61,.55);justify-content:flex-end}
 .ov.see{background:rgba(20,33,61,.72)}
 .btn{font:inherit;font-size:calc(var(--s)*19px);line-height:1.1;background:#d9601a;color:#fff;border:0;border-radius:0;box-shadow:inset 0 calc(var(--s)*3px) 0 #ffb06a,inset 0 calc(var(--s)*-4px) 0 #93390a,0 calc(var(--s)*-3px) 0 #0b1530,0 calc(var(--s)*3px) 0 #0b1530,calc(var(--s)*-3px) 0 0 #0b1530,calc(var(--s)*3px) 0 0 #0b1530;text-shadow:0 calc(var(--s)*2px) 0 rgba(0,0,0,.35);padding:calc(var(--s)*13px) calc(var(--s)*18px) calc(var(--s)*14px);margin:calc(var(--s)*7px);cursor:pointer;min-width:calc(var(--s)*210px)}
@@ -99,7 +100,7 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
  <p>Build your blockhouse on the Brazos, step by step. Hunt, fish and farm through one Texas year, and Rule Your Home.</p>
  <button class="btn" id="bPlay">Play</button>
  <button class="btn alt" id="bCont" style="display:none">Continue</button>
- <button class="btn ghost" id="bHist1">About the History</button>
+ <button class="btn ghost" id="bHist1">History and Places to Visit</button>
  <p class="small" id="tHow"></p>
  <a class="logo" href="https://www.ruleyourhome.com/" target="_blank" rel="noopener" aria-label="Powered by Imperial Pro. Visit ruleyourhome.com"><canvas class="sign" width="147" height="46"></canvas></a>
  <p class="small" id="tBest"></p>
@@ -155,7 +156,7 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
  <button class="btn" id="bShare">Share</button>
  <button class="btn alt" id="bAgain">Play again</button>
  <a class="btn ghost" href="https://www.ruleyourhome.com" target="_blank" rel="noopener">Book your inspection</a>
- <button class="btn ghost" id="bHist2" style="margin-top:calc(var(--s)*4px)">About the History</button>
+ <button class="btn ghost" id="bVisit">History and Places to Visit</button>
  <a class="logo" href="https://www.ruleyourhome.com/" target="_blank" rel="noopener" aria-label="Powered by Imperial Pro. Visit ruleyourhome.com"><canvas class="sign" width="147" height="46"></canvas></a>
 </div>
 
@@ -172,9 +173,13 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
   <h3>The first people of the river</h3>
   <p>Long before any settlers arrived, the Karankawa lived along the Texas coast and up the lower Brazos. They built round lodges of bent poles covered with hides and woven cane mats, and they fished the rivers and bays from dugout canoes. You can see their lodges and canoes across the river in the game.</p>
   <p>Farther inland, the Tonkawa lived in short hide tipis. They welcomed Austin's settlers, traded with them, and some served as scouts. That is why the trading camp in the game is a Tonkawa camp. Native peoples knew which plants could heal, and willow bark was widely used for fever and pain.</p>
-  <h3>Learn more</h3>
-  <p>Want the whole story? Visit the Fort Bend Museum at 410 South 5th Street in Richmond. It has galleries on Austin's colony and the people of the Brazos, plus historic homes like the Long Smith Cottage.</p>
+  <h3 id="visit">Go see it for yourself</h3>
+  <p>These places are real, and you can visit them today. For the whole story, start at the Fort Bend Museum at 410 South 5th Street in Richmond. It has galleries on Austin's colony and the people of the Brazos, plus historic homes like the Long Smith Cottage.</p>
   <p style="text-align:center"><a class="btn ghost" href="https://fortbendmuseum.org" target="_blank" rel="noopener">Visit the Fort Bend Museum</a></p>
+  <p>Downtown Richmond grew up right by the river bend where the Fort once stood. Stroll the old streets and stop in at the local shops.</p>
+  <p style="text-align:center"><a class="btn ghost" href="https://developrichmondtx.com/why-richmond/revitalized-downtown" target="_blank" rel="noopener">Visit Downtown Richmond</a></p>
+  <p>Just down the road is Old Sugar Land, the company town that grew up around the Imperial Sugar refinery. The Sugar Land Heritage Museum hosts walking tours. Check their page for dates.</p>
+  <p style="text-align:center"><a class="btn ghost" href="https://visitsugarlandtx.com/post/a-walking-tour-in-old-sugar-land" target="_blank" rel="noopener">Walk Old Imperial Sugar Land</a></p>
   <h3>Who made this game</h3>
   <p>The Blockhouse is a free game from <a href="https://www.ruleyourhome.com/" target="_blank" rel="noopener" style="color:inherit">Imperial Pro Inspection LLC</a>, home inspectors in Sugar Land, Texas, serving Fort Bend County. Rule Your Home!</p>
   <p class="small">In the game you build a simpler one room cabin, the first step toward a bigger home as your family grows. Characters and art in this game are original. Stephen F. Austin appears as a friendly cartoon guide.</p>
@@ -441,7 +446,9 @@ function score(){return g.stats.days*20+g.food*10+Math.round(g.hp)+g.hearts*100+
 function startVictory(){g.state='victory';g.vic=0;g.crit.forEach(c=>c.flee=true);SFX.win()}
 function showWon(){g.state='won';const sc=score();let best=+store.get(BEST)||0;if(sc>best){best=sc;store.set(BEST,String(sc))}store.del(SAVE);
  $('wScore').textContent='Score '+sc;
- $('wStats').innerHTML='Days survived <b>'+g.stats.days+'</b><br>Food stored <b>'+g.food+'</b><br>Cabin strength <b>'+Math.ceil(g.hp)+' of '+g.max+'</b>'+(g.stats.hunt?'<br>Successful hunts <b>'+g.stats.hunt+'</b>':'')+(g.stats.best>2?'<br>Best swing streak <b>'+g.stats.best+'</b>':'')+(g.stats.finds?'<br>Lucky finds <b>'+g.stats.finds+'</b>':'')+(g.stats.gar?'<br>Alligator gar caught <b>'+g.stats.gar+'</b>':'')+'<br><span class="small">Best score '+best+'</span><br><b>Your family is growing!</b> A bigger new home is coming in Chapter 2.';
+ const S=g.stats,L=[['Days survived',S.days],['Food stored',g.food],['Cabin strength',Math.ceil(g.hp)+' of '+g.max]];
+ if(S.hunt)L.push(['Good hunts',S.hunt]);if(S.gar)L.push(['Gar caught',S.gar]);if(S.best>2)L.push(['Best streak',S.best]);if(S.finds)L.push(['Lucky finds',S.finds]);
+ $('wStats').innerHTML='<div class="two">'+L.map(l=>'<span>'+l[0]+' <b>'+l[1]+'</b></span>').join('')+'</div><span class="small">Best score '+best+'</span><br><b>Your family is growing!</b> A bigger new home is coming in Chapter 2.';
  setOv('ovWon');for(let i=0;i<70;i++){g.parts.push({x:R(0,W),y:R(-200,0),vx:R(-20,20),vy:R(40,110),g:20,l:R(3,6),m:6,c:pick(['#f08a3c','#ffffff','#2c4f93','#ffd23f','#7cc36b']),s:4})}}
 
 /* ===== BUILD MENU ===== */
@@ -1097,7 +1104,7 @@ tap('bClose',closeBuild);tap('trClose',closeTrade);tap('bNext',nextSeason);
 tap('bRetry',()=>{const sv=store.get(SAVE);if(sv&&loadSnap(sv)){g.hearts=Math.max(g.hearts,CFG.retryHearts);g.food=Math.max(g.food,CFG.retryFood);g.state='play';setOv(null);banner('Try again: '+LEVELS[g.season].name);startSeason()}else startGame()});
 tap('bRestart',()=>{store.del(SAVE);startGame()});
 tap('bAgain',()=>{startGame()});
-let histBack='ovTitle';tap('bHist1',()=>{histBack='ovTitle';setOv('ovHist');$('ovHist').scrollTop=0});tap('bHist2',()=>{histBack='ovWon';setOv('ovHist');$('ovHist').scrollTop=0});tap('bHistClose',()=>setOv(histBack));
+let histBack='ovTitle';tap('bHist1',()=>{histBack='ovTitle';setOv('ovHist');$('ovHist').scrollTop=0});tap('bVisit',()=>{histBack='ovWon';setOv('ovHist');const o=$('ovHist');o.scrollTop=0;o.scrollTop=$('visit').getBoundingClientRect().top-o.getBoundingClientRect().top-14});tap('bHistClose',()=>setOv(histBack));
 tap('bShare',async()=>{const url=/^https?:/.test(location.href)?location.href.split('#')[0]:CFG.url;const text='I kept my log cabin standing through a whole Texas year in 1822. Score '+score()+'. Your turn. Rule Your Home!';
  try{if(navigator.share){await navigator.share({title:CFG.title,text,url});return}}catch(e){return}
  try{await navigator.clipboard.writeText(text+' '+url);$('bShare').textContent='Link copied!'}catch(e){$('bShare').textContent='Copy failed. Share this page link!'}setTimeout(()=>$('bShare').textContent='Share',2500)});
