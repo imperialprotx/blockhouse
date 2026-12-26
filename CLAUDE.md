@@ -83,3 +83,6 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 - Short intro journey up the Brazos (optional, skippable).
 - Link this repo to the Netlify project for automatic deploys.
 - Later: Chapter 2 (a bigger new home on the same land as the family grows), then more chapters jumping forward in time. A possible "Alamo: What If?" bonus chapter, clearly labeled as a what if.
+
+## Netlify credits (watch these)
+The Netlify team is on the Free plan: 300 credits a month with a hard limit, and each successful live publish costs 15. The team also holds whyashark.com and rpoint.app, so all share the same credits. Batch changes: finish and test a whole round, then publish once. Never publish for a single small tweak without asking Neil. Pushing to GitHub does not publish and costs nothing on Netlify; do not link the repo for auto publishing, because then every push would cost credits.
