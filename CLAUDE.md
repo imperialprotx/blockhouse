@@ -19,6 +19,8 @@ Neil is not a programmer. Keep explanations short and practical, and end each re
 - The cabin goes up in 6 visible steps, in order: stone foundation (6 stone), log walls (10 logs), roof (6 logs), door (2 logs), stone chimney (4 stone, 4 clay), cannon (2 logs, 2 stone). A goal bar at the top of the map shows the next step and the materials still needed. Austin gives one true line when each step finishes.
 - Helper guide: a pulsing yellow ring and bouncing arrow with a label ("Get stone", "Get clay", "Chop logs", "Build here!", "Fish for food", "Harvest", "Medicine here") always points at the next thing to do. It hides while the player is already doing that job. Stone and clay spots carry small labels. Added after Neil's daughter playtested: new players didn't recognize the resource spots.
 - Food: fishing mini game (perch, bass, catfish, rare alligator gar), hunting mini game (deer, turkey, rabbit; one shot, no blood, a hit pops +food and the animal bounds off; deer give a hide), and a corn garden (plant, grows about 30 game hours, faster in rain, harvest 6 food; nothing grows in winter). The family eats 2 food a night. A hungry night costs a heart, and an empty pantry halves work speed.
+- Forgiving food (round 1). Fishing eases in by season through `fishBox`, `fishSlip` and `biteSec` in `LEVELS` (spring easiest, winter close to the original). A fish that slips away after the line was at least 40 percent reeled in still nets a small sunfish (+1 food), but only if the player pressed while reeling. Two fed nights in a row with nobody sick win back a heart. When hunger leaves the family on its last heart, a kind neighbor leaves 4 food, once per season. "Try this season again" starts with at least 2 hearts and 4 food.
+- Neil's decision: a family that plays badly should still usually finish the year, with fewer stars (star ratings not built yet).
 - Fever event (summer, sometimes winter): trade 2 hides or 4 food at the Tonkawa camp for willow bark tea within 2 days, or lose a heart. A hide also trades for 3 dried meat any time.
 - Each season ends with a nature wave tied to a visible piece of the house: spring flood (foundation and high ground), summer wildfire (oaks near the house make it worse), fall hurricane (roof, nearby oak limbs), winter blue norther (chimney). Critters taunt in speech bubbles and are shooed by tapping them or firing the cannon. The door halves critter damage. Tap the house during a wave to patch it with logs.
 - Win screen: "You Rule Your Home!", the Austin quote, score, Share, Play again, a "Book your inspection" link to https://www.ruleyourhome.com, and a tease that the family is growing and a bigger new home comes in Chapter 2.
@@ -49,6 +51,7 @@ pip install playwright && python -m playwright install chromium
 python tests/playthrough.py      # every screen through to the win screen; prints ERRORS []
 python tests/build_stages.py     # cabin build steps
 python tests/food_and_trade.py   # garden, hunting, fever, trade
+python tests/balance.py        # 96 simulated years at 4 skill levels; clumsy (.12) should win most, skilled nearly all
 python tests/tuning_bot.py       # idle player should lose spring; a builder on the bluff should survive it
 ```
 
@@ -60,9 +63,13 @@ Also run `node --check` on the extracted script after edits. Look at the screens
 - Domain: blockhousegame.com, registered at Dynadot. DNS uses Dynadot DNS with an A record @ to 75.2.60.5 and a CNAME www to blockhousegame.netlify.app. Netlify shows blockhousegame.com as the primary domain, and www redirects to it. HTTPS turns on once the DNS has spread.
 - The first deploy was a manual upload of index.html. To get automatic deploys from this repo, the Netlify GitHub app needs access to imperialprotx/blockhouse (GitHub asks Neil for an email code). Then link the repo in Netlify (Project configuration > Build and deploy > Link repository) with no build command and the repo root as the publish directory.
 
+- `netlify.toml` sets the publish folder and keeps CLAUDE.md, docs and tests off the public website.
+
 ## Still to do
 
-- Neil's phone playtest feedback.
+- Neil's phone playtest feedback on the food fix.
+- Next rounds, in order: work feel (tap along chopping, combos, lucky finds), cabin piece celebrations, livelier disasters with season stars, full retro pass. Trim a full year from about 10 minutes to 7 or 8 (Neil agreed).
+- Neil to make the GitHub repo private.
 - Short intro journey up the Brazos (optional, skippable).
 - Link this repo to the Netlify project for automatic deploys.
 - Later: Chapter 2 (a bigger new home on the same land as the family grows), then more chapters jumping forward in time. A possible "Alamo: What If?" bonus chapter, clearly labeled as a what if.

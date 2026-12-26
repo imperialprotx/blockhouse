@@ -1,0 +1,21 @@
+# The site is just index.html, served from the repo root with no build step.
+[build]
+  publish = "."
+  command = ""
+
+# Keep the working notes and tests off the public website.
+[[redirects]]
+  from = "/CLAUDE.md"
+  to = "/"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/docs/*"
+  to = "/"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/tests/*"
+  to = "/"
+  status = 404
+  force = true

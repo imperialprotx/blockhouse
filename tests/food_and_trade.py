@@ -19,7 +19,7 @@ async def main():
     await pg.evaluate("__g().garden.h=29.9;__api.step(10)");await pg.evaluate("const gd=__g().garden;__api.tap(gd.x,gd.y);__api.step(400)")
     print('after harvest',await pg.evaluate("JSON.stringify({st:__g().garden.st,food:__g().food})"))
     # hunt
-    await pg.evaluate("__api.hunt();__api.step(40)");await sh('v3_hunt')
+    await pg.evaluate("__g().hour=0;__api.hunt();__api.step(40)");await sh('v3_hunt')
     # force hit
     await pg.evaluate("const h=__g().hunt;h.cx=h.ax;__api.huntPress();__api.step(20)");await sh('v3_hit')
     await pg.evaluate("__api.step(120)")
