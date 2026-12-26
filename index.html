@@ -125,7 +125,7 @@ a.btn{text-decoration:none;display:inline-block;box-sizing:border-box}
 </div>
 
 <div id="ovWon" class="ov see">
- <h1 style="font-size:calc(var(--s)*32px)">You Rule Your Home!</h1>
+ <h1 style="font-size:calc(var(--s)*38px)">Rule Your Home!</h1>
  <p class="quote">"The prosperity of Texas has been the object of my labors, the idol of my existence."<br><span class="small">Stephen F. Austin</span></p>
  <div class="score" id="wScore">0</div>
  <div class="stats" id="wStats"></div>
@@ -421,7 +421,7 @@ function startBuild(p){if(!canPay(p))return;if(!g.paid[p.id]){g.logs-=p.logs;g.s
 function finishBuild(p){delete g.paid[p.id];delete g.prog[p.id];g.act=null;
  if(p.id==='repair'){g.hp=Math.min(g.max,g.hp+25);banner('House patched up.');}
  else{g.built[p.id]=true;if(p.hp){g.hp+=p.hp;g.max+=p.hp}banner(p.name+' done!');
-  if(p.fact)hint(null,'Austin: '+p.fact);const nx=nextPart();if(p.id==='cannon')hint(null,'Tap Cannon to scare away critters.');if(nx)hint(null,'Next up: '+nx.name.toLowerCase()+'. You need '+costText(nx).replace(/, [0-9.]+ hours?$/,'')+'.');else hint(null,'Your cabin is done! You rule your home. Now keep the family fed and the house patched.');}
+  if(p.fact)hint(null,'Austin: '+p.fact);const nx=nextPart();if(p.id==='cannon')hint(null,'Tap Cannon to scare away critters.');if(nx)hint(null,'Next up: '+nx.name.toLowerCase()+'. You need '+costText(nx).replace(/, [0-9.]+ hours?$/,'')+'.');else hint(null,'Your cabin is done! Rule Your Home! Now keep the family fed and the house patched.');}
  SFX.build();puff(g.site.x,g.site.y-10,24,['#f6b27a','#ffffff','#ffd23f'],80);}
 
 /* ===== FISHING ===== */
@@ -916,7 +916,7 @@ tap('bRetry',()=>{const sv=store.get(SAVE);if(sv&&loadSnap(sv)){g.hearts=Math.ma
 tap('bRestart',()=>{store.del(SAVE);startGame()});
 tap('bAgain',()=>{startGame()});
 let histBack='ovTitle';tap('bHist1',()=>{histBack='ovTitle';setOv('ovHist');$('ovHist').scrollTop=0});tap('bHist2',()=>{histBack='ovWon';setOv('ovHist');$('ovHist').scrollTop=0});tap('bHistClose',()=>setOv(histBack));
-tap('bShare',async()=>{const url=/^https?:/.test(location.href)?location.href.split('#')[0]:CFG.url;const text='I kept my log cabin standing through a whole Texas year in 1822. Score '+score()+'. Can you Rule Your Home?';
+tap('bShare',async()=>{const url=/^https?:/.test(location.href)?location.href.split('#')[0]:CFG.url;const text='I kept my log cabin standing through a whole Texas year in 1822. Score '+score()+'. Your turn. Rule Your Home!';
  try{if(navigator.share){await navigator.share({title:CFG.title,text,url});return}}catch(e){return}
  try{await navigator.clipboard.writeText(text+' '+url);$('bShare').textContent='Link copied!'}catch(e){$('bShare').textContent='Copy failed. Share this page link!'}setTimeout(()=>$('bShare').textContent='Share',2500)});
 
